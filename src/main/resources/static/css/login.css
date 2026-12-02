@@ -120,6 +120,7 @@
 .btn-signup {
     width: 100%;
     padding: .85rem 0 .85rem 0;
+    margin-bottom: .5rem;
     background-color: #FFFFFF;
     color: #1E1E1E;
     border: none;
