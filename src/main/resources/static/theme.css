@@ -1,0 +1,39 @@
+:root {
+  /* === Brand Colors === */
+  --etiqa-amber: #FFBE00;          /* Primary warm gold (Resource Management & Mobile) */
+  --etiqa-amber-hover: #E0A800;
+  --etiqa-lemon: #EFE038;          /* Bright gold accent (Withdraw Funds banner/steps) */
+  --etiqa-charcoal: #2B2B2B;       /* Dark sidebar & primary dark buttons */
+  --etiqa-charcoal-light: #3E3E3E; /* Inactive dark sidebar pills */
+
+  /* === Backgrounds & Surfaces === */
+  --bg-page: #F4F4F4;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EFEFEF;            /* Inputs, secondary buttons, nested detail boxes */
+  --border-light: #E2E2E2;
+
+  /* === Typography === */
+  --text-primary: #111111;
+  --text-secondary: #4A4A4A;
+  --text-muted: #7A7A7A;
+  --text-on-dark: #FFFFFF;
+
+  /* === Semantic Status Colors === */
+  --success-bg: #D4F3D6;
+  --success-border: #38B449;
+  --success-text: #1E9E2E;
+
+  --info-bg: #E8EFFD;
+  --info-border: #2563EB;
+  --info-text: #1D5CD6;
+
+  --danger-bg: #FEE2E2;
+  --danger-text: #C81E1E;
+
+  /* === Layout & Elevation === */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
