@@ -1,0 +1,139 @@
+.login-bg {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    box-sizing: border-box;
+
+    background-image: linear-gradient(rgba(255, 191, 0, 0.7), rgba(159, 119, 0, 0.7)), url('/images/background.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    background-color: var(--etiqa-charcoal);
+    border-radius: var(--radius-lg, 20px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    padding: 2.5rem 2.5rem;
+    box-sizing: border-box;
+}
+
+.brand-logo-img {
+    display: block;
+    max-width: 150px;
+    height: auto;
+    margin: .5rem auto .5rem;
+    object-fit: contain;
+}
+
+/* Form Elements */
+.login-form {
+    padding-top: 2rem;
+}
+
+.login-form .form-group {
+    margin-bottom: 1.25rem;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    color: var(--text-on-dark);
+    background-color: var(--etiqa-charcoal-light);
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-sm, 8px);
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.login-form input:focus {
+    border-color: var(--etiqa-amber);
+}
+
+.login-form input::placeholder {
+    color: var(--text-muted);
+}
+
+/* Password Toggle */
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper input {
+    padding-right: 4rem;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 0.75rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.toggle-password:hover {
+    color: var(--text-muted);
+}
+
+/* Primary Submit Button */
+.btn-login {
+    width: 100%;
+    padding: 0.85rem;
+    margin-top: 0.5rem;
+    background-color: var(--etiqa-amber);
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-login:hover {
+    background-color: var(--etiqa-amber-hover);
+}
+
+.btn-login:active {
+    transform: scale(0.99);
+}
+
+.signup-label {
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.btn-signup {
+    width: 100%;
+    padding: .85rem 0 .85rem 0;
+    background-color: #FFFFFF;
+    color: #1E1E1E;
+    border: none;
+    border-radius: var(--radius-sm, 8px);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-signup a {
+    text-decoration: none;
+    color: var(--text-primary);
+}

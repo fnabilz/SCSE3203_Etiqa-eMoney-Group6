@@ -4,8 +4,50 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
 </head>
-<body>
-    <h1>Hello! This is login</h1>
+<body class="login-bg">
+    <section class="login-card">
+        <img th:src="@{/images/etiqa-white-logo.png}" alt="eTiQa Logo" class="brand-logo-img">
+        
+        <form class="login-form" method="post">
+            <div class="form-group">
+                <input type="text" id="email" name="email" placeholder="Email" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" placeholder="Password" required>
+                    <button type="button" class="toggle-password" onclick="togglePassword()" aria-label="Show password">
+                        Show
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">Login</button>
+        </form>
+
+        <p class="signup-label">Don't have an account?</p>
+
+        <section class="btn-signup">
+            <a href="/signup">Create account</a>
+        </section>
+        
+    </section>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const btn = document.querySelector('.toggle-password');
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Hide';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Show';
+            }
+        }
+    </script>
 </body>
 </html>
