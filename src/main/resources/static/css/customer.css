@@ -200,6 +200,91 @@ body {
   color: var(--text-secondary);
 }
 
+.customer-withdraw-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 20px;
+  align-items: start;
+}
+
+.customer-form {
+  padding: 24px;
+}
+
+.customer-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.customer-form input,
+.customer-form select {
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.customer-progress-card {
+  padding: 20px;
+}
+
+.customer-progress-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.customer-progress-sub {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.customer-progress-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.customer-progress-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.customer-progress-item.is-current {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.customer-progress-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.customer-progress-item.is-current .customer-progress-num {
+  background: var(--customer-yellow);
+}
 
 .customer-btn {
   display: inline-block;
@@ -222,3 +307,45 @@ body {
   color: var(--text-primary);
 }
 
+.customer-back {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 900px) {
+  .customer-shell {
+    flex-direction: column;
+  }
+
+  .customer-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+
+  .customer-sidebar-footer {
+    margin-top: 16px;
+  }
+
+  .customer-page {
+    padding: 22px 16px 40px;
+  }
+
+  .customer-withdraw-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .customer-fund-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-account {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .customer-balance {
+    text-align: left;
+  }
+}
