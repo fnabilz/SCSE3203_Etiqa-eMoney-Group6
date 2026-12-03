@@ -134,6 +134,73 @@ body {
   box-shadow: var(--shadow-card);
 }
 
+.customer-account {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  border-left: 6px solid var(--customer-yellow);
+}
+
+.customer-account-label {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.customer-account-number {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.customer-balance {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.customer-section-title {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.customer-fund-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.customer-fund-card {
+  display: block;
+  padding: 22px;
+  border: 2px solid var(--border-light);
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.customer-fund-card:hover {
+  border-color: var(--customer-yellow);
+}
+
+.customer-fund-card h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.customer-fund-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+
 .customer-btn {
   display: inline-block;
   padding: 10px 22px;
@@ -154,3 +221,4 @@ body {
   background: var(--bg-subtle);
   color: var(--text-primary);
 }
+
