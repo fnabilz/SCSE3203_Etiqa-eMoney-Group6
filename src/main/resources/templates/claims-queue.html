@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Claims Queue | Etiqa eMoney Claims</title>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/finance.css}">
+</head>
+<body>
+<aside class="sidebar">
+    <img class="logo" th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
+    <div class="group">Claims Adjudication</div>
+    <a class="nav active" th:href="@{/claims/queue}">Claims Queue</a>
+    <a class="nav" th:href="@{/claims/review}">Eligibility &amp; Decision</a>
+    <a class="nav" th:href="@{/claims/compliance}">Compliance Check</a>
+    <div class="group">Audit &amp; History</div>
+    <a class="nav" th:href="@{/claims/logs}">Claims Audit Logs</a>
+    <div class="user">Signed in as Claims Officer<br><a th:href="@{/login}">Log out</a></div>
+</aside>
+
+<main>
+    <header class="page-header">
+        <h1 class="page-title">Claims Queue Dashboard</h1>
+        <p class="page-sub">UC004 – UC006 – Prioritized inbox of submitted insurance claims. Select a claim to inspect its summary or open the full Eligibility &amp; Decision workspace.</p>
+    </header>
+
+    <div id="flashBanner" class="alert success" role="status" style="display:none;"></div>
+
+    <div class="stats">
+        <div class="stat"><b id="statNew">3</b><span>Submitted / In Review</span></div>
+        <div class="stat"><b id="statCompliance">2</b><span>Awaiting Compliance</span></div>
+        <div class="stat"><b id="statFlagged">1</b><span>Pending Info / Flagged</span></div>
+        <div class="stat"><b>RM 14,850.00</b><span>Total Active Claim Value</span></div>
+    </div>
+
+    <div class="layout with-panel">
+        <section class="card">
+            <div class="tabs" id="queueTabs">
+                <a href="#" class="on" data-filter="ALL" onclick="filterQueue('ALL', this); return false;">All Claims</a>
+                <a href="#" data-filter="UNDER_REVIEW" onclick="filterQueue('UNDER_REVIEW', this); return false;">In Review</a>
+                <a href="#" data-filter="PENDING_INFO" onclick="filterQueue('PENDING_INFO', this); return false;">Pending Info</a>
+                <a href="#" data-filter="APPROVED_PENDING_COMPLIANCE" onclick="filterQueue('APPROVED_PENDING_COMPLIANCE', this); return false;">Awaiting Compliance</a>
+                <a href="#" data-filter="NOT_APPROVED" onclick="filterQueue('NOT_APPROVED', this); return false;">Not Approved</a>
+            </div>
+
+            <div class="filters" style="margin-bottom: 16px;">
+                <div>
+                    <label for="claimSearch">Search Claim / Policyholder</label>
+                    <input id="claimSearch" type="text" placeholder="e.g. CLM-3001, Aisyah, Motor..." onkeyup="searchQueue()">
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table id="claimsTable">
+                    <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Policyholder</th>
+                        <th>Claim Type</th>
+                        <th class="num">Claimed (RM)</th>
+                        <th>SLA Timer</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr class="row-selected" data-id="CLM-3001" data-status="UNDER_REVIEW" onclick="selectClaim('CLM-3001', this)" style="cursor:pointer;">
+                        <td><a th:href="@{/claims/review(id='CLM-3001')}" onclick="event.stopPropagation()">CLM-3001</a></td>
+                        <td>Nur Aisyah Binti Ahmad</td>
+                        <td>Medical &amp; Hospital</td>
+                        <td class="num">4,250.00</td>
+                        <td>18h 40m left</td>
+                        <td><span class="badge badge-under_review">UNDER REVIEW</span></td>
+                    </tr>
+                    <tr data-id="CLM-3002" data-status="APPROVED_PENDING_COMPLIANCE" onclick="selectClaim('CLM-3002', this)" style="cursor:pointer;">
+                        <td><a th:href="@{/claims/compliance(selected='CLM-3002')}" onclick="event.stopPropagation()">CLM-3002</a></td>
+                        <td>Marcus Tan Wei Jie</td>
+                        <td>Motor Accident</td>
+                        <td class="num">6,800.00</td>
+                        <td>09h 15m left</td>
+                        <td><span class="badge badge-approved_pending_compliance">APPROVED PENDING COMPLIANCE</span></td>
+                    </tr>
+                    <tr data-id="CLM-3003" data-status="PENDING_INFO" onclick="selectClaim('CLM-3003', this)" style="cursor:pointer;">
+                        <td><a th:href="@{/claims/review(id='CLM-3003')}" onclick="event.stopPropagation()">CLM-3003</a></td>
+                        <td>Kavitha Devi Raj</td>
+                        <td>Personal Accident</td>
+                        <td class="num">1,900.00</td>
+                        <td>Paused (Info Req)</td>
+                        <td><span class="badge badge-pending_info">PENDING INFO</span></td>
+                    </tr>
+                    <tr data-id="CLM-3004" data-status="UNDER_REVIEW" onclick="selectClaim('CLM-3004', this)" style="cursor:pointer;">
+                        <td><a th:href="@{/claims/review(id='CLM-3004')}" onclick="event.stopPropagation()">CLM-3004</a></td>
+                        <td>Daniel Lim Kian Hock</td>
+                        <td>Travel Delay &amp; Baggage</td>
+                        <td class="num">1,150.00</td>
+                        <td>22h 05m left</td>
+                        <td><span class="badge badge-under_review">UNDER REVIEW</span></td>
+                    </tr>
+                    <tr data-id="CLM-3005" data-status="NOT_APPROVED" onclick="selectClaim('CLM-3005', this)" style="cursor:pointer;">
+                        <td><a th:href="@{/claims/logs(selected='CLM-3005')}" onclick="event.stopPropagation()">CLM-3005</a></td>
+                        <td>Hafizul Hakim</td>
+                        <td>Motor Windscreen</td>
+                        <td class="num">750.00</td>
+                        <td>Closed</td>
+                        <td><span class="badge badge-not_approved">NOT APPROVED</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <aside class="panel" id="inspectorPanel">
+            <h2 id="pClaimId">CLM-3001</h2>
+            <span id="pBadge" class="badge badge-under_review">UNDER REVIEW</span>
+
+            <dl class="kv">
+                <dt>Policyholder</dt><dd id="pHolder">Nur Aisyah Binti Ahmad</dd>
+                <dt>Policy ID</dt><dd id="pPolicy">POL-MED-88412 (Active)</dd>
+                <dt>Incident Date</dt><dd id="pDate">28 Nov 2026</dd>
+                <dt>Claim Type</dt><dd id="pType">Medical &amp; Hospital</dd>
+                <dt>Claimed Amt</dt><dd id="pAmount">RM 4,250.00</dd>
+                <dt>Wallet / Bank</dt><dd id="pWallet">eMoney W-2011 · Maybank ****4821</dd>
+            </dl>
+
+            <h3>Automated Pre-Check Summary</h3>
+            <ul class="checks" id="pChecks">
+                <li class="pass"><span>Pass</span><span>Policy active on incident date (Waiting period cleared)</span></li>
+                <li class="pass"><span>Pass</span><span>OCR invoice amount matches RM 4,250.00</span></li>
+                <li class="pass"><span>Pass</span><span>No duplicate file hash or receipt detected</span></li>
+            </ul>
+
+            <div class="actions">
+                <a id="pActionBtn" class="btn dark" th:href="@{/claims/review(id='CLM-3001')}">Open UC004 / UC005 Workspace</a>
+                <a class="btn ghost" th:href="@{/claims/logs(selected='CLM-3001')}">View Audit Trail</a>
+            </div>
+            <p class="hint">Click any row in the queue to preview its PAS policy snapshot and jump to the active workflow step.</p>
+        </aside>
+    </div>
+</main>
+
+<script>
+const claimData = {
+    'CLM-3001': {
+        badgeClass: 'badge-under_review', statusText: 'UNDER REVIEW',
+        holder: 'Nur Aisyah Binti Ahmad', policy: 'POL-MED-88412 (Active)',
+        date: '28 Nov 2026', type: 'Medical & Hospital', amount: 'RM 4,250.00',
+        wallet: 'eMoney W-2011 · Maybank ****4821',
+        checks: [
+            ['pass', 'Policy active on incident date (Waiting period cleared)'],
+            ['pass', 'OCR invoice amount matches RM 4,250.00'],
+            ['pass', 'No duplicate file hash or receipt detected']
+        ],
+        actionLabel: 'Open UC004 / UC005 Workspace',
+        actionHref: '/claims/review?id=CLM-3001'
+    },
+    'CLM-3002': {
+        badgeClass: 'badge-approved_pending_compliance', statusText: 'APPROVED PENDING COMPLIANCE',
+        holder: 'Marcus Tan Wei Jie', policy: 'POL-MOT-55109 (Active)',
+        date: '25 Nov 2026', type: 'Motor Accident', amount: 'RM 6,800.00 (Net: RM 6,300.00)',
+        wallet: 'Third-Party Workshop · CIMB ****9910',
+        checks: [
+            ['pass', 'UC004 Eligibility & Police Report verified'],
+            ['pass', 'UC005 Approved by Claims Officer (Net RM 6,300.00)'],
+            ['warn', 'UC006 Compliance Warning: Third-party payee review']
+        ],
+        actionLabel: 'Open UC006 Compliance Check',
+        actionHref: '/claims/compliance?selected=CLM-3002'
+    },
+    'CLM-3003': {
+        badgeClass: 'badge-pending_info', statusText: 'PENDING INFO',
+        holder: 'Kavitha Devi Raj', policy: 'POL-PA-10934 (Active)',
+        date: '30 Nov 2026', type: 'Personal Accident', amount: 'RM 1,900.00',
+        wallet: 'eMoney W-2045 · RHB ****3312',
+        checks: [
+            ['pass', 'Policy coverage active'],
+            ['fail', 'Missing itemised hospital discharge summary']
+        ],
+        actionLabel: 'Resume UC004 Review',
+        actionHref: '/claims/review?id=CLM-3003'
+    },
+    'CLM-3004': {
+        badgeClass: 'badge-under_review', statusText: 'UNDER REVIEW',
+        holder: 'Daniel Lim Kian Hock', policy: 'POL-TRV-77210 (Active)',
+        date: '01 Dec 2026', type: 'Travel Delay & Baggage', amount: 'RM 1,150.00',
+        wallet: 'eMoney W-2088 · Public Bank ****7104',
+        checks: [
+            ['pass', 'Airline delay confirmation verified'],
+            ['pass', 'No duplicate baggage claim found']
+        ],
+        actionLabel: 'Open UC004 / UC005 Workspace',
+        actionHref: '/claims/review?id=CLM-3004'
+    },
+    'CLM-3005': {
+        badgeClass: 'badge-not_approved', statusText: 'NOT APPROVED',
+        holder: 'Hafizul Hakim', policy: 'POL-MOT-33910 (Lapsed)',
+        date: '20 Nov 2026', type: 'Motor Windscreen', amount: 'RM 750.00',
+        wallet: 'eMoney W-2099 · Maybank ****1180',
+        checks: [
+            ['fail', 'Policy lapsed prior to incident date (Code: POL-LAPSED)']
+        ],
+        actionLabel: 'View Rejection Audit Log',
+        actionHref: '/claims/logs?selected=CLM-3005'
+    }
+};
+
+function selectClaim(id, rowEl) {
+    document.querySelectorAll('#claimsTable tbody tr').forEach(r => r.classList.remove('row-selected'));
+    rowEl.classList.add('row-selected');
+    const d = claimData[id];
+    if (!d) return;
+    document.getElementById('pClaimId').textContent = id;
+    const badge = document.getElementById('pBadge');
+    badge.className = 'badge ' + d.badgeClass;
+    badge.textContent = d.statusText;
+    document.getElementById('pHolder').textContent = d.holder;
+    document.getElementById('pPolicy').textContent = d.policy;
+    document.getElementById('pDate').textContent = d.date;
+    document.getElementById('pType').textContent = d.type;
+    document.getElementById('pAmount').textContent = d.amount;
+    document.getElementById('pWallet').textContent = d.wallet;
+    document.getElementById('pChecks').innerHTML = d.checks.map(c =>
+        `<li class="${c[0]}"><span>${c[0] === 'pass' ? 'Pass' : (c[0] === 'warn' ? 'Warn' : 'Fail')}</span><span>${c[1]}</span></li>`
+    ).join('');
+    const btn = document.getElementById('pActionBtn');
+    btn.textContent = d.actionLabel;
+    btn.href = d.actionHref;
+}
+
+function filterQueue(status, tabEl) {
+    document.querySelectorAll('#queueTabs a').forEach(a => a.classList.remove('on'));
+    tabEl.classList.add('on');
+    document.querySelectorAll('#claimsTable tbody tr').forEach(row => {
+        row.style.display = (status === 'ALL' || row.dataset.status === status) ? '' : 'none';
+    });
+}
+
+function searchQueue() {
+    const q = document.getElementById('claimSearch').value.toLowerCase();
+    document.querySelectorAll('#claimsTable tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>
