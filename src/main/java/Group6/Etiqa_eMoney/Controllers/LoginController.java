@@ -8,12 +8,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class LoginController {
     @GetMapping("/login")
     public String getLoginPage() {
-        return "login";
+        return "auth/login";
     }
 
     @GetMapping("/signup")
     public String getSignUpPage() {
-        return "signup";
+        return "auth/signup";
     }
     
     

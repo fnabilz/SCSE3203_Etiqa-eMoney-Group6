@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -23,16 +24,21 @@ public class CustomerController {
         model.addAttribute("balance", SAMPLE_BALANCE);
     }
 
+    @GetMapping("/customer") 
+    public String home() {
+        return "redirect:/customer/managefund";
+    }
+
     @GetMapping("/customer/managefund")
     public String manageFund(Model model) {
         addCustomerData(model);
-        return "cust-managefund";
+        return "customer/cust-managefund";
     }
 
     @GetMapping("/customer/manageclaim")
     public String manageClaim(Model model) {
         addCustomerData(model);
-        return "cust-claim";
+        return "customer/cust-claim";
     }
 
     @PostMapping("/customer/manageclaim")
@@ -49,19 +55,19 @@ public class CustomerController {
         redirectAttributes.addFlashAttribute("claimAmount", claimAmount);
         redirectAttributes.addFlashAttribute("fileName",
                 (supportingDoc != null && !supportingDoc.isEmpty()) ? supportingDoc.getOriginalFilename() : "None");
-        return "redirect:/customer/manageclaim/success";
+        return "redirect:customer/manageclaim/success";
     }
 
     @GetMapping("/customer/manageclaim/success")
     public String claimSuccess(Model model) {
         addCustomerData(model);
-        return "cust-claim-success";
+        return "customer/cust-claim-success";
     }
 
     @GetMapping("/customer/withdrawfund")
     public String withdrawFund(Model model) {
         addCustomerData(model);
-        return "cust-withdraw";
+        return "customer/cust-withdraw";
     }
 
     @PostMapping("/customer/withdrawfund/confirm")
@@ -72,13 +78,13 @@ public class CustomerController {
         addCustomerData(model);
         model.addAttribute("bankName", bankName);
         model.addAttribute("accountNumber", accountNumber);
-        return "cust-withdraw-confirm";
+        return "customer/cust-withdraw-confirm";
     }
 
     @GetMapping("/customer/withdrawfund/confirm")
     public String withdrawFundConfirm(Model model) {
         addCustomerData(model);
-        return "cust-withdraw-confirm";
+        return "customer/cust-withdraw-confirm";
     }
 
     @PostMapping("/customer/withdrawfund/pin")
@@ -91,13 +97,13 @@ public class CustomerController {
         model.addAttribute("bankName", bankName);
         model.addAttribute("accountNumber", accountNumber);
         model.addAttribute("amount", amount);
-        return "cust-withdraw-pin";
+        return "customer/cust-withdraw-pin";
     }
 
     @GetMapping("/customer/withdrawfund/pin")
     public String withdrawFundPin(Model model) {
         addCustomerData(model);
-        return "cust-withdraw-pin";
+        return "customer/cust-withdraw-pin";
     }
 
     @PostMapping("/customer/withdrawfund/otp")
@@ -118,7 +124,7 @@ public class CustomerController {
     @GetMapping("/customer/withdrawfund/otp")
     public String withdrawFundOtp(Model model) {
         addCustomerData(model);
-        return "cust-withdraw-otp";
+        return "customer/cust-withdraw-otp";
     }
 
     @PostMapping("/customer/withdrawfund")
@@ -139,6 +145,6 @@ public class CustomerController {
     @GetMapping("/customer/withdrawfund/success")
     public String withdrawFundSuccess(Model model) {
         addCustomerData(model);
-        return "cust-withdraw-success";
+        return "customer/cust-withdraw-success";
     }
 }

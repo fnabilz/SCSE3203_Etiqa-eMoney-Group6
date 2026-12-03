@@ -21,24 +21,24 @@ public class ClaimsController {
                         Model model) {
         model.addAttribute("status", status);
         model.addAttribute("selected", selected != null ? selected : "CLM-3001");
-        return "claims-queue";
+        return "claims/claims-queue";
     }
 
     @GetMapping("/review")
     public String review(@RequestParam(defaultValue = "CLM-3001") String id, Model model) {
         model.addAttribute("claimId", id);
-        return "claims-review";
+        return "claims/claims-review";
     }
 
     @GetMapping("/compliance")
     public String compliance(@RequestParam(required = false) String selected, Model model) {
         model.addAttribute("selected", selected != null ? selected : "CLM-3002");
-        return "claims-compliance";
+        return "claims/claims-compliance";
     }
     
     @GetMapping("/logs")
     public String logs(@RequestParam(required = false) String selected, Model model) {
         model.addAttribute("selected", selected != null ? selected : "CLM-3001");
-        return "claims-logs";
+        return "claims/claims-logs";
     }
 }

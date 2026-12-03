@@ -47,7 +47,7 @@ public class FinanceController {
                 model.addAttribute("allPassed", store.allPassed(r));
             }
         }
-        return "finance-requests";
+        return "finance/finance-requests";
     }
 
     @PostMapping("/requests/{id}/validate")
@@ -74,7 +74,7 @@ public class FinanceController {
         model.addAttribute("batches", store.getBatches());
         model.addAttribute("defaultTime", LocalDateTime.now().plusHours(1).withMinute(0)
                 .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")));
-        return "finance-batches";
+        return "finance/finance-batches";
     }
 
     @PostMapping("/batches/create")
@@ -130,7 +130,7 @@ public class FinanceController {
             model.addAttribute("selected", selected);
             model.addAttribute("history", store.historyOf(selected));
         }
-        return "finance-logs";
+        return "finance/finance-logs";
     }
 
     private void flash(RedirectAttributes ra, String error, String success) {
