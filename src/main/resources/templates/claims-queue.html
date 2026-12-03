@@ -22,7 +22,7 @@
 <main>
     <header class="page-header">
         <h1 class="page-title">Claims Queue Dashboard</h1>
-        <p class="page-sub">UC004 – UC006 – Prioritized inbox of submitted insurance claims. Select a claim to inspect its summary or open the full Eligibility &amp; Decision workspace.</p>
+        <p class="page-sub">Prioritized inbox of submitted insurance claims. Select a claim to inspect its summary or open the full Eligibility &amp; Decision workspace.</p>
     </header>
 
     <div id="flashBanner" class="alert success" role="status" style="display:none;"></div>
@@ -130,7 +130,7 @@
             </ul>
 
             <div class="actions">
-                <a id="pActionBtn" class="btn dark" th:href="@{/claims/review(id='CLM-3001')}">Open UC004 / UC005 Workspace</a>
+                <a id="pActionBtn" class="btn dark" th:href="@{/claims/review(id='CLM-3001')}">Review Document</a>
                 <a class="btn ghost" th:href="@{/claims/logs(selected='CLM-3001')}">View Audit Trail</a>
             </div>
             <p class="hint">Click any row in the queue to preview its PAS policy snapshot and jump to the active workflow step.</p>
@@ -150,7 +150,7 @@ const claimData = {
             ['pass', 'OCR invoice amount matches RM 4,250.00'],
             ['pass', 'No duplicate file hash or receipt detected']
         ],
-        actionLabel: 'Open UC004 / UC005 Workspace',
+        actionLabel: 'Review Document',
         actionHref: '/claims/review?id=CLM-3001'
     },
     'CLM-3002': {
@@ -159,11 +159,11 @@ const claimData = {
         date: '25 Nov 2026', type: 'Motor Accident', amount: 'RM 6,800.00 (Net: RM 6,300.00)',
         wallet: 'Third-Party Workshop · CIMB ****9910',
         checks: [
-            ['pass', 'UC004 Eligibility & Police Report verified'],
-            ['pass', 'UC005 Approved by Claims Officer (Net RM 6,300.00)'],
-            ['warn', 'UC006 Compliance Warning: Third-party payee review']
+            ['pass', 'Eligibility & Police Report verified'],
+            ['pass', 'Approved by Claims Officer (Net RM 6,300.00)'],
+            ['warn', 'Compliance Warning: Third-party payee review']
         ],
-        actionLabel: 'Open UC006 Compliance Check',
+        actionLabel: 'Open Compliance Check',
         actionHref: '/claims/compliance?selected=CLM-3002'
     },
     'CLM-3003': {
@@ -175,7 +175,7 @@ const claimData = {
             ['pass', 'Policy coverage active'],
             ['fail', 'Missing itemised hospital discharge summary']
         ],
-        actionLabel: 'Resume UC004 Review',
+        actionLabel: 'Resume Review',
         actionHref: '/claims/review?id=CLM-3003'
     },
     'CLM-3004': {
@@ -187,7 +187,7 @@ const claimData = {
             ['pass', 'Airline delay confirmation verified'],
             ['pass', 'No duplicate baggage claim found']
         ],
-        actionLabel: 'Open UC004 / UC005 Workspace',
+        actionLabel: 'Review Document',
         actionHref: '/claims/review?id=CLM-3004'
     },
     'CLM-3005': {

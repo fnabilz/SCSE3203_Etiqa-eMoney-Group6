@@ -22,7 +22,7 @@
 <main>
     <header class="page-header">
         <h1 class="page-title">Claims Audit Logs</h1>
-        <p class="page-sub">Immutable append-only audit trail across UC004, UC005, and UC006. Track every document inspection, eligibility check, decision, and compliance clearance.</p>
+        <p class="page-sub">Immutable append-only audit trail. Track every document inspection, eligibility check, decision, and compliance clearance.</p>
     </header>
 
     <section class="card">
@@ -35,9 +35,9 @@
                 <label for="logStage">Workflow Stage</label>
                 <select id="logStage" onchange="filterLogs()">
                     <option value="">All Stages</option>
-                    <option value="UC004">UC004 – Eligibility</option>
-                    <option value="UC005">UC005 – Decisioning</option>
-                    <option value="UC006">UC006 – Compliance</option>
+                    <option value="UC004">Eligibility</option>
+                    <option value="UC005">Decisioning</option>
+                    <option value="UC006">Compliance</option>
                 </select>
             </div>
         </div>
@@ -61,28 +61,28 @@
                     <tr class="row-selected" data-stage="UC004" onclick="showTimeline('CLM-3001', this)" style="cursor:pointer;">
                         <td>03 Dec 2026, 14:20</td>
                         <td><strong>CLM-3001</strong></td>
-                        <td>UC004</td>
+                        <td>Eligibility</td>
                         <td><span class="badge badge-under_review">UNDER REVIEW</span></td>
                         <td>Claims Officer</td>
                     </tr>
                     <tr data-stage="UC006" onclick="showTimeline('CLM-3002', this)" style="cursor:pointer;">
                         <td>03 Dec 2026, 11:05</td>
                         <td><strong>CLM-3002</strong></td>
-                        <td>UC006</td>
+                        <td>Compliance</td>
                         <td><span class="badge badge-approved_pending_compliance">APPROVED PENDING COMPLIANCE</span></td>
                         <td>Claims Officer</td>
                     </tr>
                     <tr data-stage="UC004" onclick="showTimeline('CLM-3003', this)" style="cursor:pointer;">
                         <td>02 Dec 2026, 16:45</td>
                         <td><strong>CLM-3003</strong></td>
-                        <td>UC004</td>
+                        <td>Eligibility</td>
                         <td><span class="badge badge-pending_info">PENDING INFO</span></td>
                         <td>Claims Officer</td>
                     </tr>
                     <tr data-stage="UC005" onclick="showTimeline('CLM-3005', this)" style="cursor:pointer;">
                         <td>01 Dec 2026, 09:30</td>
                         <td><strong>CLM-3005</strong></td>
-                        <td>UC005</td>
+                        <td>Decisioning</td>
                         <td><span class="badge badge-not_approved">NOT APPROVED</span></td>
                         <td>Claims Officer</td>
                     </tr>
@@ -103,7 +103,7 @@
                 <li>
                     <span class="badge badge-under_review">UNDER REVIEW</span>
                     <div class="when">03 Dec 2026, 14:20 · Claims Officer</div>
-                    <div>Opened in UC004 Investigation Workspace. PAS Policy POL-MED-88412 active.</div>
+                    <div>Opened in Investigation Workspace. PAS Policy POL-MED-88412 active.</div>
                 </li>
             </ol>
         </aside>
@@ -114,20 +114,20 @@
 const timelines = {
     'CLM-3001': [
         { badge: 'badge-requested', label: 'SUBMITTED', meta: '03 Dec 2026, 09:10 · System', text: 'Claim submitted via Customer Portal. Auto-OCR & SHA-256 hash checks completed.' },
-        { badge: 'badge-under_review', label: 'UNDER REVIEW', meta: '03 Dec 2026, 14:20 · Claims Officer', text: 'Opened in UC004 Investigation Workspace. PAS Policy POL-MED-88412 active.' }
+        { badge: 'badge-under_review', label: 'UNDER REVIEW', meta: '03 Dec 2026, 14:20 · Claims Officer', text: 'Opened in Investigation Workspace. PAS Policy POL-MED-88412 active.' }
     ],
     'CLM-3002': [
         { badge: 'badge-requested', label: 'SUBMITTED', meta: '02 Dec 2026, 10:00 · System', text: 'Motor accident claim submitted with police report and workshop quote.' },
-        { badge: 'badge-eligibility_verified', label: 'ELIGIBILITY VERIFIED', meta: '03 Dec 2026, 10:40 · Claims Officer', text: 'UC004 verified police report and policy POL-MOT-55109.' },
-        { badge: 'badge-approved_pending_compliance', label: 'APPROVED PENDING COMPLIANCE', meta: '03 Dec 2026, 11:05 · Claims Officer', text: 'UC005 Approved RM 6,300.00 (after RM 500 deductible). Routed to UC006.' }
+        { badge: 'badge-eligibility_verified', label: 'ELIGIBILITY VERIFIED', meta: '03 Dec 2026, 10:40 · Claims Officer', text: 'Verified police report and policy POL-MOT-55109.' },
+        { badge: 'badge-approved_pending_compliance', label: 'APPROVED PENDING COMPLIANCE', meta: '03 Dec 2026, 11:05 · Claims Officer', text: 'Approved RM 6,300.00 (after RM 500 deductible). Routed to Compliance.' }
     ],
     'CLM-3003': [
         { badge: 'badge-requested', label: 'SUBMITTED', meta: '02 Dec 2026, 15:12 · System', text: 'Personal accident claim submitted.' },
-        { badge: 'badge-pending_info', label: 'PENDING INFO', meta: '02 Dec 2026, 16:45 · Claims Officer', text: 'UC004 flagged missing discharge summary. SLA timer paused.' }
+        { badge: 'badge-pending_info', label: 'PENDING INFO', meta: '02 Dec 2026, 16:45 · Claims Officer', text: 'Flagged missing discharge summary. SLA timer paused.' }
     ],
     'CLM-3005': [
         { badge: 'badge-requested', label: 'SUBMITTED', meta: '01 Dec 2026, 08:50 · System', text: 'Motor windscreen claim submitted.' },
-        { badge: 'badge-not_approved', label: 'NOT APPROVED', meta: '01 Dec 2026, 09:30 · Claims Officer', text: 'UC005 Rejected (Code: POL_LAPSED). Policy expired 14 Nov 2026.' }
+        { badge: 'badge-not_approved', label: 'NOT APPROVED', meta: '01 Dec 2026, 09:30 · Claims Officer', text: 'Rejected (Code: POL_LAPSED). Policy expired 14 Nov 2026.' }
     ]
 };
 

@@ -91,7 +91,7 @@
 <main>
     <header class="page-header">
         <h1 class="page-title" th:text="${'Claim Investigation: ' + claimId}">Claim Investigation: CLM-3001</h1>
-        <p class="page-sub">UC004 &amp; UC005 – Complete each step in sequence: verify all uploaded documents, cross-check PAS policy coverage, then record your final approval or rejection decision.</p>
+        <p class="page-sub">Complete each step in sequence: verify all uploaded documents, cross-check PAS policy coverage, then record your final approval or rejection decision.</p>
     </header>
 
     <div id="statusBanner" class="alert success" role="status" style="display:none; margin-bottom:14px;"></div>
@@ -103,7 +103,7 @@
         <section class="card" style="border-top: 5px solid var(--etiqa-amber);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span class="badge">STEP 1 OF 3 · UC004</span>
+                    <span class="badge">STEP 1 OF 3</span>
                     <h2 style="margin:0;">Document Review &amp; Authenticity Verification</h2>
                 </div>
                 <div style="display:flex; align-items:center; gap:10px;">
@@ -156,7 +156,7 @@
         <!-- STEP 2: POLICY & COVERAGE CROSS-CHECK (UC004) -->
         <section class="card" id="step2Section" style="border-top: 5px solid var(--etiqa-charcoal);">
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px;">
-                <span class="badge">STEP 2 OF 3 · UC004</span>
+                <span class="badge">STEP 2 OF 3</span>
                 <h2 style="margin:0;">PAS Policy &amp; Coverage Cross-Check</h2>
             </div>
             <p class="hint" style="margin:0 0 10px 0;">Verify policy validity, waiting periods, exclusions, and remaining coverage limits before unlocking adjudication.</p>
@@ -171,7 +171,7 @@
             </dl>
 
             <div class="actions" style="margin-top:8px;">
-                <button type="button" class="btn dark" id="btnVerifyEligibility" onclick="confirmEligibility()" disabled>Confirm UC004 Eligibility &amp; Proceed to Decision</button>
+                <button type="button" class="btn dark" id="btnVerifyEligibility" onclick="confirmEligibility()" disabled>Confirm Eligibility &amp; Proceed to Decision</button>
                 <button type="button" class="btn ghost" onclick="holdRequestInfo()">Hold &amp; Request Missing Info (Pending Info)</button>
                 <button type="button" class="btn danger" onclick="unlockForRejection()">Flag Invalid / Reject Immediately</button>
             </div>
@@ -182,7 +182,7 @@
         <section class="card" id="step3Section" style="border-top: 5px solid var(--etiqa-amber); opacity: 0.55; pointer-events: none;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span class="badge">STEP 3 OF 3 · UC005</span>
+                    <span class="badge">STEP 3 OF 3</span>
                     <h2 style="margin:0;">Adjudication &amp; Final Decision</h2>
                 </div>
                 <span id="step3LockBadge" class="badge">LOCKED (COMPLETE STEP 2 FIRST)</span>
@@ -200,7 +200,7 @@
                 <div class="decision-card" style="display:flex; flex-direction:column; justify-content:space-between;">
                     <div>
                         <h3 style="margin-top:0;">Option A: Approve Claim</h3>
-                        <p class="hint">Approving locks this adjudication and automatically routes the claim to UC006 Compliance Check for final payout release.</p>
+                        <p class="hint">Approving locks this adjudication and automatically routes the claim to Compliance Check for final payout release.</p>
                     </div>
                     <button type="button" class="btn dark" id="btnApproveClaim" style="width:100%;" onclick="approveClaim()">Approve Payout (RM 3,950.00)</button>
                 </div>
@@ -229,7 +229,7 @@
             </div>
 
             <div id="nextStepBox" style="display:none; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-light); text-align:right;">
-                <a id="nextStepLink" class="btn" th:href="@{/claims/compliance(selected=${claimId})}">Proceed to UC006 Compliance Check &rarr;</a>
+                <a id="nextStepLink" class="btn" th:href="@{/claims/compliance(selected=${claimId})}">Proceed to Compliance Check &rarr;</a>
             </div>
         </section>
 
@@ -345,7 +345,7 @@ function confirmEligibility() {
     badge.textContent = 'ELIGIBILITY VERIFIED';
 
     unlockStep3(true);
-    showBanner('UC004 complete: Claim eligibility verified. Step 3 (Adjudication Decision) is now unlocked.', 'success');
+    showBanner('Claim eligibility verified. Step 3 (Adjudication Decision) is now unlocked.', 'success');
     document.getElementById('step3Section').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -378,7 +378,7 @@ function approveClaim() {
     badge.className = 'badge badge-approved_pending_compliance';
     badge.textContent = 'APPROVED PENDING COMPLIANCE';
     document.getElementById('nextStepBox').style.display = 'block';
-    showBanner('UC005 Decision recorded: APPROVED (RM 3,950.00). Routed to UC006 Compliance Check.', 'success');
+    showBanner('APPROVED (RM 3,950.00). Routed to Compliance Check.', 'success');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -389,7 +389,7 @@ function rejectClaim(e) {
     badge.className = 'badge badge-not_approved';
     badge.textContent = 'NOT APPROVED';
     document.getElementById('nextStepBox').style.display = 'none';
-    showBanner(`UC005 Decision recorded: NOT APPROVED (${code}). Formal rejection notice generated.`, 'error');
+    showBanner(`NOT APPROVED (${code}). Formal rejection notice generated.`, 'error');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
