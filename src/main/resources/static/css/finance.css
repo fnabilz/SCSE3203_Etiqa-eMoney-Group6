@@ -30,7 +30,7 @@ body {
   display: flex;
   flex-direction: column;
 }
-.sidebar .logo { width: 120px; margin: 0 8px 26px; display: block; }
+.sidebar .logo { width: 120px; margin: 0 auto 26px; display: block; }
 .sidebar .group { margin: 18px 12px 8px; font-size: 13px; color: #B5B5B5; font-weight: 600; }
 .sidebar a.nav {
   display: block;
