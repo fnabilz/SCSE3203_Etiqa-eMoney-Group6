@@ -11,6 +11,9 @@
     <section class="login-card">
         <img th:src="@{/images/etiqa-white-logo.png}" alt="eTiQa Logo" class="brand-logo-img">
         
+        <section th:if="${loginFailed == true}">
+            <p class="fail-account-label">Invalid email/password.</p>
+        </section>
         <form class="login-form" method="post">
             <div class="form-group">
                 <input type="text" id="email" name="email" placeholder="Email" required autofocus>

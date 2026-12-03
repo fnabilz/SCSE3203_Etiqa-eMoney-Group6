@@ -7,12 +7,48 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 
+
 @Controller 
 public class LoginController {
+
+    public String resolveRoleFromEmail(String email) {
+        if (email == null || !email.contains("@")) {
+            return "FAILED";
+        }
+
+        String normalizedEmail = email.trim().toLowerCase();
+        String domain = normalizedEmail.substring(normalizedEmail.indexOf("@") + 1);
+
+        return switch (domain) {
+            case "etiqa-admin.com" -> "ADMIN";
+            case "etiqa-finance.com" -> "FINANCE";
+            case "etiqa-claims.com" -> "CLAIMS";
+            default -> "CUSTOMER";
+        };
+    }
+
     @GetMapping("/login")
-    public String getLoginPage() {
+    public String getLoginPage(@RequestParam(defaultValue = "false") boolean loginFailed, Model model) {
+        model.addAttribute("loginFailed", loginFailed);
         return "auth/login";
     }
+
+    @PostMapping("/login")
+    public String loginPage(@RequestParam String email) {
+
+        String role = resolveRoleFromEmail(email);
+
+        if ("FINANCE".equals(role)) {
+            return "redirect:/finance/requests";
+        } else if ("CLAIMS".equals(role)) {
+            return "redirect:/claims/queue";
+        } else if ("CUSTOMER".equals(role)) {
+            return "redirect:/customer/managefund";
+        } else {
+            return "redirect:/login?loginFailed=true";
+        }
+    }
+    
     
     @GetMapping("/signup")
     public String getSignUpPage(@RequestParam(defaultValue = "NONE") String accountCreated, Model model) {
