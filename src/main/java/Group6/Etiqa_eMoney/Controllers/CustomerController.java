@@ -5,6 +5,9 @@ import java.math.BigDecimal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class CustomerController {
@@ -43,10 +46,34 @@ public class CustomerController {
         return "cust-withdraw";
     }
 
+    @PostMapping("/customer/withdrawfund/confirm")
+    public String withdrawFundConfirm(
+            @RequestParam(required = false) String bankName,
+            @RequestParam(required = false) String accountNumber,
+            Model model) {
+        addCustomerData(model);
+        model.addAttribute("bankName", bankName);
+        model.addAttribute("accountNumber", accountNumber);
+        return "cust-withdraw-confirm";
+    }
+
     @GetMapping("/customer/withdrawfund/confirm")
     public String withdrawFundConfirm(Model model) {
         addCustomerData(model);
         return "cust-withdraw-confirm";
+    }
+
+    @PostMapping("/customer/withdrawfund/pin")
+    public String withdrawFundPin(
+            @RequestParam(required = false) String bankName,
+            @RequestParam(required = false) String accountNumber,
+            @RequestParam(required = false) BigDecimal amount,
+            Model model) {
+        addCustomerData(model);
+        model.addAttribute("bankName", bankName);
+        model.addAttribute("accountNumber", accountNumber);
+        model.addAttribute("amount", amount);
+        return "cust-withdraw-pin";
     }
 
     @GetMapping("/customer/withdrawfund/pin")
@@ -55,10 +82,40 @@ public class CustomerController {
         return "cust-withdraw-pin";
     }
 
+    @PostMapping("/customer/withdrawfund/otp")
+    public String withdrawFundOtp(
+            @RequestParam(required = false) String bankName,
+            @RequestParam(required = false) String accountNumber,
+            @RequestParam(required = false) BigDecimal amount,
+            @RequestParam(required = false) String pin,
+            Model model) {
+        addCustomerData(model);
+        model.addAttribute("bankName", bankName);
+        model.addAttribute("accountNumber", accountNumber);
+        model.addAttribute("amount", amount);
+        model.addAttribute("pin", pin);
+        return "cust-withdraw-otp";
+    }
+
     @GetMapping("/customer/withdrawfund/otp")
     public String withdrawFundOtp(Model model) {
         addCustomerData(model);
         return "cust-withdraw-otp";
+    }
+
+    @PostMapping("/customer/withdrawfund")
+    public String submitWithdrawFund(
+            @RequestParam(required = false) String bankName,
+            @RequestParam(required = false) String accountNumber,
+            @RequestParam(required = false) BigDecimal amount,
+            @RequestParam(required = false) String otp,
+            RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("bankName", bankName);
+        redirectAttributes.addFlashAttribute("accountNumber", accountNumber);
+        redirectAttributes.addFlashAttribute("amount", amount);
+        redirectAttributes.addFlashAttribute("message",
+                "Withdrawal request received (Phase 1 placeholder - no funds were moved).");
+        return "redirect:/customer/withdrawfund/success";
     }
 
     @GetMapping("/customer/withdrawfund/success")
