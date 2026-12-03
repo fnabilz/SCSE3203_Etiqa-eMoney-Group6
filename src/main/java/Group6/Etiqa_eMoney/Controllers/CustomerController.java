@@ -7,6 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -32,6 +33,27 @@ public class CustomerController {
     public String manageClaim(Model model) {
         addCustomerData(model);
         return "cust-claim";
+    }
+
+    @PostMapping("/customer/manageclaim")
+    public String submitClaim(
+            @RequestParam(required = false) String policyNumber,
+            @RequestParam(required = false) String claimType,
+            @RequestParam(required = false) String incidentDate,
+            @RequestParam(required = false) BigDecimal claimAmount,
+            @RequestParam(required = false) String location,
+            @RequestParam(value = "supportingDoc", required = false) MultipartFile supportingDoc,
+            @RequestParam(required = false) String description,
+            RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("policyNumber", policyNumber);
+        redirectAttributes.addFlashAttribute("claimType", claimType);
+        redirectAttributes.addFlashAttribute("incidentDate", incidentDate);
+        redirectAttributes.addFlashAttribute("claimAmount", claimAmount);
+        redirectAttributes.addFlashAttribute("location", location);
+        redirectAttributes.addFlashAttribute("fileName",
+                (supportingDoc != null && !supportingDoc.isEmpty()) ? supportingDoc.getOriginalFilename() : "None");
+        redirectAttributes.addFlashAttribute("description", description);
+        return "redirect:/customer/manageclaim/success";
     }
 
     @GetMapping("/customer/manageclaim/success")
