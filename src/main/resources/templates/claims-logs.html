@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Claims Audit Logs | Etiqa eMoney Claims</title>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/finance.css}">
+</head>
+<body>
+<aside class="sidebar">
+    <img class="logo" th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
+    <div class="group">Claims Adjudication</div>
+    <a class="nav" th:href="@{/claims/queue}">Claims Queue</a>
+    <a class="nav" th:href="@{/claims/review}">Eligibility &amp; Decision</a>
+    <a class="nav" th:href="@{/claims/compliance}">Compliance Check</a>
+    <div class="group">Audit &amp; History</div>
+    <a class="nav active" th:href="@{/claims/logs}">Claims Audit Logs</a>
+    <div class="user">Signed in as Claims Officer<br><a th:href="@{/login}">Log out</a></div>
+</aside>
+
+<main>
+    <header class="page-header">
+        <h1 class="page-title">Claims Audit Logs</h1>
+        <p class="page-sub">Immutable append-only audit trail across UC004, UC005, and UC006. Track every document inspection, eligibility check, decision, and compliance clearance.</p>
+    </header>
+
+    <section class="card">
+        <div class="filters">
+            <div>
+                <label for="logSearch">Search Claim / Officer</label>
+                <input id="logSearch" type="text" placeholder="e.g. CLM-3001, Claims Officer..." onkeyup="filterLogs()">
+            </div>
+            <div>
+                <label for="logStage">Workflow Stage</label>
+                <select id="logStage" onchange="filterLogs()">
+                    <option value="">All Stages</option>
+                    <option value="UC004">UC004 – Eligibility</option>
+                    <option value="UC005">UC005 – Decisioning</option>
+                    <option value="UC006">UC006 – Compliance</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <div class="layout with-panel">
+        <section class="card">
+            <h2>Audit Events</h2>
+            <div class="table-wrap">
+                <table id="auditTable">
+                    <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Claim ID</th>
+                        <th>Stage</th>
+                        <th>Transition / Event</th>
+                        <th>Actor</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr class="row-selected" data-stage="UC004" onclick="showTimeline('CLM-3001', this)" style="cursor:pointer;">
+                        <td>03 Dec 2026, 14:20</td>
+                        <td><strong>CLM-3001</strong></td>
+                        <td>UC004</td>
+                        <td><span class="badge badge-under_review">UNDER REVIEW</span></td>
+                        <td>Claims Officer</td>
+                    </tr>
+                    <tr data-stage="UC006" onclick="showTimeline('CLM-3002', this)" style="cursor:pointer;">
+                        <td>03 Dec 2026, 11:05</td>
+                        <td><strong>CLM-3002</strong></td>
+                        <td>UC006</td>
+                        <td><span class="badge badge-approved_pending_compliance">APPROVED PENDING COMPLIANCE</span></td>
+                        <td>Claims Officer</td>
+                    </tr>
+                    <tr data-stage="UC004" onclick="showTimeline('CLM-3003', this)" style="cursor:pointer;">
+                        <td>02 Dec 2026, 16:45</td>
+                        <td><strong>CLM-3003</strong></td>
+                        <td>UC004</td>
+                        <td><span class="badge badge-pending_info">PENDING INFO</span></td>
+                        <td>Claims Officer</td>
+                    </tr>
+                    <tr data-stage="UC005" onclick="showTimeline('CLM-3005', this)" style="cursor:pointer;">
+                        <td>01 Dec 2026, 09:30</td>
+                        <td><strong>CLM-3005</strong></td>
+                        <td>UC005</td>
+                        <td><span class="badge badge-not_approved">NOT APPROVED</span></td>
+                        <td>Claims Officer</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <aside class="panel">
+            <h2 id="tClaimId">CLM-3001</h2>
+            <p class="hint">Chronological state history (oldest first).</p>
+            <ol class="timeline" id="tList" style="list-style:none;">
+                <li>
+                    <span class="badge badge-requested">SUBMITTED</span>
+                    <div class="when">03 Dec 2026, 09:10 · System</div>
+                    <div>Claim submitted via Customer Portal. Auto-OCR &amp; SHA-256 hash checks completed.</div>
+                </li>
+                <li>
+                    <span class="badge badge-under_review">UNDER REVIEW</span>
+                    <div class="when">03 Dec 2026, 14:20 · Claims Officer</div>
+                    <div>Opened in UC004 Investigation Workspace. PAS Policy POL-MED-88412 active.</div>
+                </li>
+            </ol>
+        </aside>
+    </div>
+</main>
+
+<script>
+const timelines = {
+    'CLM-3001': [
+        { badge: 'badge-requested', label: 'SUBMITTED', meta: '03 Dec 2026, 09:10 · System', text: 'Claim submitted via Customer Portal. Auto-OCR & SHA-256 hash checks completed.' },
+        { badge: 'badge-under_review', label: 'UNDER REVIEW', meta: '03 Dec 2026, 14:20 · Claims Officer', text: 'Opened in UC004 Investigation Workspace. PAS Policy POL-MED-88412 active.' }
+    ],
+    'CLM-3002': [
+        { badge: 'badge-requested', label: 'SUBMITTED', meta: '02 Dec 2026, 10:00 · System', text: 'Motor accident claim submitted with police report and workshop quote.' },
+        { badge: 'badge-eligibility_verified', label: 'ELIGIBILITY VERIFIED', meta: '03 Dec 2026, 10:40 · Claims Officer', text: 'UC004 verified police report and policy POL-MOT-55109.' },
+        { badge: 'badge-approved_pending_compliance', label: 'APPROVED PENDING COMPLIANCE', meta: '03 Dec 2026, 11:05 · Claims Officer', text: 'UC005 Approved RM 6,300.00 (after RM 500 deductible). Routed to UC006.' }
+    ],
+    'CLM-3003': [
+        { badge: 'badge-requested', label: 'SUBMITTED', meta: '02 Dec 2026, 15:12 · System', text: 'Personal accident claim submitted.' },
+        { badge: 'badge-pending_info', label: 'PENDING INFO', meta: '02 Dec 2026, 16:45 · Claims Officer', text: 'UC004 flagged missing discharge summary. SLA timer paused.' }
+    ],
+    'CLM-3005': [
+        { badge: 'badge-requested', label: 'SUBMITTED', meta: '01 Dec 2026, 08:50 · System', text: 'Motor windscreen claim submitted.' },
+        { badge: 'badge-not_approved', label: 'NOT APPROVED', meta: '01 Dec 2026, 09:30 · Claims Officer', text: 'UC005 Rejected (Code: POL_LAPSED). Policy expired 14 Nov 2026.' }
+    ]
+};
+
+function showTimeline(id, rowEl) {
+    document.querySelectorAll('#auditTable tbody tr').forEach(r => r.classList.remove('row-selected'));
+    rowEl.classList.add('row-selected');
+    document.getElementById('tClaimId').textContent = id;
+    const items = timelines[id] || [];
+    document.getElementById('tList').innerHTML = items.map(i => `
+        <li>
+            <span class="badge ${i.badge}">${i.label}</span>
+            <div class="when">${i.meta}</div>
+            <div>${i.text}</div>
+        </li>
+    `).join('');
+}
+
+function filterLogs() {
+    const q = document.getElementById('logSearch').value.toLowerCase();
+    const stage = document.getElementById('logStage').value;
+    document.querySelectorAll('#auditTable tbody tr').forEach(row => {
+        const matchText = row.textContent.toLowerCase().includes(q);
+        const matchStage = !stage || row.dataset.stage === stage;
+        row.style.display = (matchText && matchStage) ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>
