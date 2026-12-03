@@ -117,24 +117,39 @@
     text-align: center;
 }
 
+.succ-account-label {
+    color: var(--success-text);
+    text-align: center;
+    padding: .5rem 0 .5rem 0;
+}
+
+.fail-account-label {
+    color: var(--danger-text);
+    text-align: center;
+    padding: .5rem 0 0 0;
+    margin: 1.6rem 0 0 0;
+}
+
 .btn-signup {
     width: 100%;
     padding: .85rem 0 .85rem 0;
     margin-bottom: .5rem;
     background-color: #FFFFFF;
-    color: #1E1E1E;
     border: none;
     border-radius: var(--radius-sm, 8px);
     font-size: 0.95rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.1s ease;
     display: flex;
     align-items: center;
     justify-content: center;
+
+    text-decoration: none !important;
+    border-bottom: none;
+    color: var(--text-primary);
 }
 
-.btn-signup a {
-    text-decoration: none;
-    color: var(--text-primary);
+.btn-signup:hover {
+    background-color: #c2c2c2;
 }
