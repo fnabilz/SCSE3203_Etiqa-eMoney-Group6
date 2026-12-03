@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Payout Batches | Etiqa eMoney Finance</title>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/finance.css}">
+</head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('batches')}"></div>
+
+<main>
+    <h1 class="page-title">Payout Batches</h1>
+    <p class="page-sub">UC008 – Group validated surplus and cashback payouts into one batch. The batch credits the eMoney wallets at the scheduled time.</p>
+
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <div class="stats">
+        <div class="stat"><b th:text="${#lists.size(ready)}">0</b><span>Validated payouts ready</span></div>
+        <div class="stat"><b th:text="${'RM ' + #numbers.formatDecimal(readyTotal,1,'COMMA',2,'POINT')}">RM 0.00</b><span>Total ready to credit</span></div>
+    </div>
+
+    <section class="card">
+        <h2>Create a batch</h2>
+        <form th:action="@{/finance/batches/create}" method="post" th:if="${!#lists.isEmpty(ready)}">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr><th>Include</th><th>Request</th><th>Policyholder</th><th>Wallet</th><th>Type</th><th class="num">Amount (RM)</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${ready}">
+                        <td><input type="checkbox" name="ids" th:value="${r.id}" th:id="${'chk-' + r.id}" checked style="width:auto" th:attr="aria-label='Include ' + ${r.id}"></td>
+                        <td th:text="${r.id}">PR-1006</td>
+                        <td th:text="${r.policyholder}">Name</td>
+                        <td th:text="${r.walletId}">W-2006</td>
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(r.type))}">Cashback</td>
+                        <td class="num" th:text="${#numbers.formatDecimal(r.amount,1,'COMMA',2,'POINT')}">0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="filters" style="margin-top:16px; max-width:420px">
+                <div>
+                    <label for="scheduledAt">Scheduled credit time</label>
+                    <input type="datetime-local" id="scheduledAt" name="scheduledAt" required
+                           th:value="${defaultTime}">
+                </div>
+            </div>
+            <div class="actions"><button class="btn dark" type="submit">Create batch</button></div>
+        </form>
+        <p class="empty" th:if="${#lists.isEmpty(ready)}">No validated payouts are waiting. Validate requests on the <a th:href="@{/finance/requests(status='PENDING')}">Payout Requests</a> page first.</p>
+    </section>
+
+    <section class="card">
+        <h2>Batches</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Batch</th><th>Scheduled for</th><th class="num">Payouts</th><th class="num">Total (RM)</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${batches}">
+                    <td>
+                        <b th:text="${b.id}">BT-001</b>
+                        <details class="batch-items">
+                            <summary>Show payouts</summary>
+                            <ul><li th:each="pid : ${b.payoutIds}"><a th:href="@{/finance/logs(selected=${pid})}" th:text="${pid}">PR-1010</a></li></ul>
+                        </details>
+                    </td>
+                    <td th:text="${#temporals.format(b.scheduledAt,'dd MMM yyyy, HH:mm')}">01 Jan 2026, 18:00</td>
+                    <td class="num" th:text="${b.count}">1</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(b.total,1,'COMMA',2,'POINT')}">0.00</td>
+                    <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(b.status)}" th:text="${#strings.replace(b.status,'_',' ')}">SCHEDULED</span></td>
+                    <td>
+                        <div class="actions" style="margin:0" th:if="${b.status.name() == 'SCHEDULED'}">
+                            <form th:action="@{/finance/batches/{id}/process(id=${b.id})}" method="post"><button class="btn small dark" type="submit">Process now</button></form>
+                            <form th:action="@{/finance/batches/{id}/cancel(id=${b.id})}" method="post"><button class="btn small ghost" type="submit">Cancel batch</button></form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(batches)}"><td colspan="6" class="empty">No batches yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="hint">“Process now” stands in for the scheduled run so you can demonstrate crediting without waiting.</p>
+    </section>
+</main>
+</body>
+</html>

@@ -22,6 +22,6 @@ public class FinanceController {
 
     @GetMapping("/logs")
     public String getFinanceLogsPage() {
-        return "logs";
+        return "financelogs";
     }
 }
