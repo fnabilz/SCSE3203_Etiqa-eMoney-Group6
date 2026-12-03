@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Eligibility &amp; Decision | Etiqa eMoney Claims</title>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/finance.css}">
+</head>
+<body>
+<aside class="sidebar">
+    <img class="logo" th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
+    <div class="group">Claims Adjudication</div>
+    <a class="nav" th:href="@{/claims/queue}">Claims Queue</a>
+    <a class="nav active" th:href="@{/claims/review}">Eligibility &amp; Decision</a>
+    <a class="nav" th:href="@{/claims/compliance}">Compliance Check</a>
+    <div class="group">Audit &amp; History</div>
+    <a class="nav" th:href="@{/claims/logs}">Claims Audit Logs</a>
+    <div class="user">Signed in as Claims Officer<br><a th:href="@{/login}">Log out</a></div>
+</aside>
+
+<main>
+    <header class="page-header">
+        <h1 class="page-title" th:text="${'Claim Investigation: ' + claimId}">Claim Investigation: CLM-3001</h1>
+        <p class="page-sub">UC004 &amp; UC005 – Inspect supporting documents side-by-side with PAS policy coverage, verify eligibility, calculate net payout, and record an Approved or Not Approved decision.</p>
+    </header>
+
+    <div id="statusBanner" class="alert success" role="status" style="display:none;"></div>
+
+    <div class="layout with-panel">
+        <!-- LEFT COLUMN: UC004 Document Viewer & Policy Cross-Check -->
+        <div>
+            <section class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                    <h2 style="margin:0;">UC004 – Split-Screen Document Viewer</h2>
+                    <span id="claimStateBadge" class="badge badge-under_review">UNDER REVIEW</span>
+                </div>
+
+                <div class="tabs" id="docTabs">
+                    <a href="#" class="on" onclick="switchDoc('invoice', this); return false;">1. Hospital Tax Invoice (PDF)</a>
+                    <a href="#" onclick="switchDoc('medical', this); return false;">2. Attending Physician Report</a>
+                    <a href="#" onclick="switchDoc('ic', this); return false;">3. Claimant NRIC / KYC</a>
+                </div>
+
+                <div class="doc-preview">
+                    <div class="doc-toolbar">
+                        <span id="docTitle" style="font-weight:700; font-size:14px;">INV-2026-88912.pdf (Page 1 of 1)</span>
+                        <div class="actions" style="margin:0;">
+                            <button type="button" class="btn small ghost" onclick="zoomDoc(0.1)">Zoom +</button>
+                            <button type="button" class="btn small ghost" onclick="zoomDoc(-0.1)">Zoom -</button>
+                            <button type="button" class="btn small ghost" onclick="rotateDoc()">Rotate 90°</button>
+                            <button type="button" class="btn small" onclick="verifyCurrentDoc()">Mark Doc Verified</button>
+                        </div>
+                    </div>
+                    <div style="overflow:auto; max-height:290px;">
+                        <div class="doc-canvas" id="docCanvas">
+                            <h4>SUNWAY MEDICAL CENTRE · OFFICIAL TAX INVOICE</h4>
+                            <p><strong>Invoice No:</strong> INV-2026-88912 &nbsp;|&nbsp; <strong>Admission Date:</strong> 28 Nov 2026</p>
+                            <p><strong>Patient Name:</strong> Nur Aisyah Binti Ahmad (NRIC: 940512-10-****)</p>
+                            <p><strong>Diagnosis:</strong> Acute Appendicitis – Laparoscopic Appendectomy</p>
+                            <p><strong>Itemised Charges:</strong> Room &amp; Board (RM 650.00) + Surgical &amp; Ward Fees (RM 3,600.00)</p>
+                            <p style="font-size:15px; margin-top:10px;"><strong>Total Billed Amount: RM 4,250.00</strong></p>
+                        </div>
+                    </div>
+                    <div class="doc-meta-strip">
+                        <span id="docHash">SHA-256: 9f84c2...e10a (Unique)</span>
+                        <span id="docExif">Metadata: Original Hospital E-Billing PDF (Unmodified)</span>
+                        <span id="docTagStatus">Tag: <strong style="color:var(--etiqa-amber);">Pending Verification</strong></span>
+                    </div>
+                </div>
+
+                <h3>Document Completeness &amp; Authenticity Checklist</h3>
+                <ul class="checks" id="docChecklist">
+                    <li class="pass" id="chk-doc-1"><span>Verified</span><span>Original Hospital Tax Invoice matches OCR amount (RM 4,250.00)</span></li>
+                    <li class="pass" id="chk-doc-2"><span>Verified</span><span>Attending Physician Report signed &amp; stamped</span></li>
+                    <li class="pass" id="chk-doc-3"><span>Verified</span><span>EXIF / PDF metadata integrity check passed (No tampering)</span></li>
+                    <li class="pass" id="chk-doc-4"><span>Verified</span><span>No duplicate receipt number across historical Etiqa claims</span></li>
+                </ul>
+            </section>
+
+            <section class="card">
+                <h2>PAS Policy &amp; Coverage Cross-Check</h2>
+                <dl class="kv">
+                    <dt>Policy Number</dt><dd>POL-MED-88412 (Etiqa Premier Medical Plus)</dd>
+                    <dt>Policy Status</dt><dd><span class="badge badge-verified">ACTIVE</span></dd>
+                    <dt>Coverage Period</dt><dd>01 Jan 2026 – 31 Dec 2026 (Incident: 28 Nov 2026)</dd>
+                    <dt>Waiting Period</dt><dd>30-Day General &amp; Specified Illness Cleared</dd>
+                    <dt>Annual Limit</dt><dd>RM 100,000.00 (Remaining: RM 95,750.00)</dd>
+                    <dt>Deductible</dt><dd>RM 300.00 per disability (10% Co-Insurance: RM 0.00)</dd>
+                </dl>
+
+                <div class="actions">
+                    <button type="button" class="btn dark" id="btnVerifyEligibility" onclick="confirmEligibility()">Confirm UC004 Eligibility Verified</button>
+                    <button type="button" class="btn ghost" onclick="holdRequestInfo()">Hold &amp; Request Info (Pending Info)</button>
+                </div>
+                <p class="hint">Confirming eligibility locks the document checklist and enables final adjudication under UC005.</p>
+            </section>
+        </div>
+
+        <!-- RIGHT PANEL: UC005 Process Claims (Decisioning & Payout) -->
+        <aside class="panel">
+            <h2>UC005 – Process Claims</h2>
+            <p class="hint" style="margin-top:0;">Calculate net payable amount and record formal decision.</p>
+
+            <h3>Payout Calculation</h3>
+            <div class="payout-box">
+                <div class="payout-row"><span>Claimed Amount</span><span>RM 4,250.00</span></div>
+                <div class="payout-row"><span>Less: Policy Deductible</span><span>- RM 300.00</span></div>
+                <div class="payout-row"><span>Less: Non-Covered Items</span><span>- RM 0.00</span></div>
+                <div class="payout-row total"><span>Net Payable Amount</span><span id="netPayableText">RM 3,950.00</span></div>
+            </div>
+            <p class="hint">Officer Authority Limit: RM 10,000.00 (Within single sign-off threshold).</p>
+
+            <h3>Approve Claim</h3>
+            <p class="hint" style="margin-bottom:10px;">Approving routes this claim automatically to UC006 Compliance Check.</p>
+            <button type="button" class="btn dark" style="width:100%;" onclick="approveClaim()">Approve Payout (RM 3,950.00)</button>
+
+            <h3>Not Approve Claim</h3>
+            <form onsubmit="rejectClaim(event)">
+                <label for="rejectCode">Rejection Reason Code (required)</label>
+                <select id="rejectCode" required>
+                    <option value="">-- Select standardized reason code --</option>
+                    <option value="POL_LAPSED">POL_LAPSED – Policy Lapsed / Inactive</option>
+                    <option value="EXCLUDED_PERIL">EXCLUDED_PERIL – Excluded Condition or Peril</option>
+                    <option value="INSUFFICIENT_EVIDENCE">INSUFFICIENT_EVIDENCE – Missing or Unreadable Proof</option>
+                    <option value="FRAUD_SUSPECTED">FRAUD_SUSPECTED – Altered or Duplicate Document</option>
+                </select>
+
+                <label for="rejectRemarks" style="margin-top:10px;">Mandatory Justification Remarks</label>
+                <textarea id="rejectRemarks" rows="3" required placeholder="Provide clear justification for the rejection notice and audit trail..."></textarea>
+
+                <div class="actions">
+                    <button type="submit" class="btn danger" style="width:100%;">Mark as Not Approved</button>
+                </div>
+            </form>
+
+            <div id="nextStepBox" style="display:none; margin-top:16px; padding-top:12px; border-top:1px solid var(--border-light);">
+                <a id="nextStepLink" class="btn" style="width:100%; text-align:center;" th:href="@{/claims/compliance(selected=${claimId})}">Proceed to UC006 Compliance Check &rarr;</a>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<script>
+let currentZoom = 1.0;
+let currentRotation = 0;
+
+const docs = {
+    invoice: {
+        title: 'INV-2026-88912.pdf (Page 1 of 1)',
+        hash: 'SHA-256: 9f84c2...e10a (Unique)',
+        exif: 'Metadata: Original Hospital E-Billing PDF (Unmodified)',
+        html: `<h4>SUNWAY MEDICAL CENTRE · OFFICIAL TAX INVOICE</h4>
+               <p><strong>Invoice No:</strong> INV-2026-88912 &nbsp;|&nbsp; <strong>Admission Date:</strong> 28 Nov 2026</p>
+               <p><strong>Patient Name:</strong> Nur Aisyah Binti Ahmad (NRIC: 940512-10-****)</p>
+               <p><strong>Diagnosis:</strong> Acute Appendicitis – Laparoscopic Appendectomy</p>
+               <p><strong>Itemised Charges:</strong> Room &amp; Board (RM 650.00) + Surgical &amp; Ward Fees (RM 3,600.00)</p>
+               <p style="font-size:15px; margin-top:10px;"><strong>Total Billed Amount: RM 4,250.00</strong></p>`
+    },
+    medical: {
+        title: 'PHYSICIAN-REPORT-3001.pdf (Page 1 of 2)',
+        hash: 'SHA-256: 4b12d8...77c1 (Unique)',
+        exif: 'Metadata: Digitally Signed by Dr. Razak Osman (MMC #44192)',
+        html: `<h4>ATTENDING PHYSICIAN STATEMENT</h4>
+               <p><strong>Hospital:</strong> Sunway Medical Centre &nbsp;|&nbsp; <strong>Ward:</strong> 4B Surgical</p>
+               <p><strong>Clinical Summary:</strong> Patient presented with acute right iliac fossa pain on 28 Nov 2026. Emergency laparoscopic appendectomy performed without complications.</p>
+               <p><strong>Pre-existing Condition:</strong> None declared or observed.</p>`
+    },
+    ic: {
+        title: 'NRIC-FRONT-BACK.jpg (Verified KYC)',
+        hash: 'SHA-256: 7e09a1...33f9 (Matches PAS)',
+        exif: 'Metadata: Camera JPEG · No Photoshop/Editor signatures',
+        html: `<h4>CLAIMANT IDENTITY VERIFICATION (MYKAD)</h4>
+               <p><strong>Full Name:</strong> NUR AISYAH BINTI AHMAD</p>
+               <p><strong>NRIC No:</strong> 940512-10-**** &nbsp;|&nbsp; <strong>PAS Match:</strong> 100% Exact Match</p>
+               <p><strong>eMoney Wallet Linked:</strong> W-2011 (Verified Active)</p>`
+    }
+};
+
+function switchDoc(key, el) {
+    document.querySelectorAll('#docTabs a').forEach(a => a.classList.remove('on'));
+    el.classList.add('on');
+    const d = docs[key];
+    document.getElementById('docTitle').textContent = d.title;
+    document.getElementById('docHash').textContent = d.hash;
+    document.getElementById('docExif').textContent = d.exif;
+    const canvas = document.getElementById('docCanvas');
+    canvas.innerHTML = d.html;
+    currentZoom = 1.0;
+    currentRotation = 0;
+    canvas.style.transform = 'scale(1) rotate(0deg)';
+}
+
+function zoomDoc(delta) {
+    currentZoom = Math.min(1.4, Math.max(0.8, currentZoom + delta));
+    document.getElementById('docCanvas').style.transform = `scale(${currentZoom}) rotate(${currentRotation}deg)`;
+}
+
+function rotateDoc() {
+    currentRotation = (currentRotation + 90) % 360;
+    document.getElementById('docCanvas').style.transform = `scale(${currentZoom}) rotate(${currentRotation}deg)`;
+}
+
+function verifyCurrentDoc() {
+    document.getElementById('docTagStatus').innerHTML = 'Tag: <strong style="color:#4ADE80;">Verified by Claims Officer</strong>';
+    showBanner('Document tagged as Verified and recorded in audit trail.', 'success');
+}
+
+function confirmEligibility() {
+    const badge = document.getElementById('claimStateBadge');
+    badge.className = 'badge badge-eligibility_verified';
+    badge.textContent = 'ELIGIBILITY VERIFIED';
+    showBanner('UC004 complete: Claim eligibility verified. Ready for UC005 Adjudication decision.', 'success');
+}
+
+function holdRequestInfo() {
+    const badge = document.getElementById('claimStateBadge');
+    badge.className = 'badge badge-pending_info';
+    badge.textContent = 'PENDING INFO';
+    showBanner('Claim placed on hold (PENDING_INFO). Automated document request sent to policyholder.', 'success');
+}
+
+function approveClaim() {
+    const badge = document.getElementById('claimStateBadge');
+    badge.className = 'badge badge-approved_pending_compliance';
+    badge.textContent = 'APPROVED PENDING COMPLIANCE';
+    document.getElementById('nextStepBox').style.display = 'block';
+    showBanner('UC005 Decision recorded: APPROVED (RM 3,950.00). Routed to UC006 Compliance Check.', 'success');
+}
+
+function rejectClaim(e) {
+    e.preventDefault();
+    const code = document.getElementById('rejectCode').value;
+    const badge = document.getElementById('claimStateBadge');
+    badge.className = 'badge badge-not_approved';
+    badge.textContent = 'NOT APPROVED';
+    document.getElementById('nextStepBox').style.display = 'none';
+    showBanner(`UC005 Decision recorded: NOT APPROVED (${code}). Formal rejection notice generated.`, 'error');
+}
+
+function showBanner(msg, type) {
+    const b = document.getElementById('statusBanner');
+    b.className = 'alert ' + type;
+    b.textContent = msg;
+    b.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
