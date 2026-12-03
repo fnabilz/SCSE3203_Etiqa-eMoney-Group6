@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Funds - Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+</head>
+<body>
+
+<div class="customer-shell">
+
+    <aside class="customer-sidebar">
+        <a class="customer-brand" th:href="@{/customer/managefund}">
+            <img th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
+        </a>
+
+        <p class="customer-nav-label">Customer Services</p>
+        <ul class="customer-nav">
+            <li><a class="customer-nav-item" th:href="@{/customer/manageclaim}">Manage Claim</a></li>
+            <li><a class="customer-nav-item active" th:href="@{/customer/managefund}">Manage Fund</a></li>
+        </ul>
+
+        <div class="customer-sidebar-footer">
+            <p>Signed in as Customer</p>
+            <a class="customer-logout" th:href="@{/login}">Log out</a>
+        </div>
+    </aside>
+
+    <main class="customer-main">
+        <div class="customer-page">
+
+            <div class="customer-header">
+                <h1>Manage Funds</h1>
+                <p>Choose how you want to use your eWallet balance.</p>
+            </div>
+
+            <p class="customer-card customer-account" th:if="${message}" th:text="${message}"></p>
+
+            <div class="customer-card customer-account">
+                <div>
+                    <p class="customer-account-label">Account Holder</p>
+                    <p class="customer-account-number">NUR ADREENA BINTI MOHAMMAD FIRDAUS</p>
+                    <p class="customer-account-label">
+                        eWallet ID: <span th:text="${ewalletId}">EM-02143865</span>
+                        &nbsp;|&nbsp; Status: Verified
+                    </p>
+                </div>
+                <div>
+                    <p class="customer-account-label">Available Balance</p>
+                    <p class="customer-balance">
+                        RM <span th:text="${#numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')}">1,250.00</span>
+                    </p>
+                </div>
+            </div>
+
+            <h2 class="customer-section-title">Fund Options</h2>
+
+            <div class="customer-fund-grid">
+
+                <a class="customer-card customer-fund-card" th:href="@{/customer/withdrawfund}">
+                    <h3>Withdraw Fund to Bank Account</h3>
+                    <p>Transfer money from your eWallet to your bank account.</p>
+                </a>
+
+                <a class="customer-card customer-fund-card" href="#">
+                    <h3>Reinvest</h3>
+                    <p>Put your eWallet balance back into your investment.</p>
+                </a>
+
+                <a class="customer-card customer-fund-card" href="#">
+                    <h3>Donate</h3>
+                    <p>Contribute part of your balance to a cause you care about.</p>
+                </a>
+
+                <a class="customer-card customer-fund-card" href="#">
+                    <h3>Insurance Payment</h3>
+                    <p>Use your eWallet balance to pay your insurance premium.</p>
+                </a>
+
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+</body>
+</html>
