@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Compliance Check | Etiqa eMoney Claims</title>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/finance.css}">
+</head>
+<body>
+<aside class="sidebar">
+    <img class="logo" th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
+    <div class="group">Claims Adjudication</div>
+    <a class="nav" th:href="@{/claims/queue}">Claims Queue</a>
+    <a class="nav" th:href="@{/claims/review}">Eligibility &amp; Decision</a>
+    <a class="nav active" th:href="@{/claims/compliance}">Compliance Check</a>
+    <div class="group">Audit &amp; History</div>
+    <a class="nav" th:href="@{/claims/logs}">Claims Audit Logs</a>
+    <div class="user">Signed in as Claims Officer<br><a th:href="@{/login}">Log out</a></div>
+</aside>
+
+<main>
+    <header class="page-header">
+        <h1 class="page-title">Compliance &amp; Regulatory Screening</h1>
+        <p class="page-sub">UC006 – Screen approved claim payouts against AML/sanctions lists, payee bank ownership rules, and Bank Negara Malaysia (BNM) settlement guidelines before releasing to Finance.</p>
+    </header>
+
+    <div id="compBanner" class="alert success" role="status" style="display:none;"></div>
+
+    <div class="stats">
+        <div class="stat"><b>1</b><span>Passed Automatically</span></div>
+        <div class="stat"><b>1</b><span>Amber Warning (Manual Review)</span></div>
+        <div class="stat"><b>0</b><span>Blocked / Sanctions Hit</span></div>
+    </div>
+
+    <div class="layout with-panel">
+        <section class="card">
+            <h2>Approved Claims Awaiting Compliance Clearance</h2>
+            <div class="table-wrap">
+                <table id="compTable">
+                    <thead>
+                    <tr>
+                        <th>Claim ID</th>
+                        <th>Payee Name</th>
+                        <th>Payee Type</th>
+                        <th class="num">Approved (RM)</th>
+                        <th>Screening</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr class="row-selected" onclick="selectComp('CLM-3002', this)" style="cursor:pointer;">
+                        <td><strong>CLM-3002</strong></td>
+                        <td>Maju Jaya Auto Workshop Sdn Bhd</td>
+                        <td>Third-Party Repairer</td>
+                        <td class="num">6,300.00</td>
+                        <td><span class="badge badge-warning">AMBER WARNING</span></td>
+                        <td><span id="rowStatus-CLM-3002" class="badge badge-approved_pending_compliance">PENDING COMPLIANCE</span></td>
+                    </tr>
+                    <tr onclick="selectComp('CLM-3001', this)" style="cursor:pointer;">
+                        <td><strong>CLM-3001</strong></td>
+                        <td>Nur Aisyah Binti Ahmad</td>
+                        <td>Policyholder (eMoney)</td>
+                        <td class="num">3,950.00</td>
+                        <td><span class="badge badge-pass">GREEN PASS</span></td>
+                        <td><span id="rowStatus-CLM-3001" class="badge badge-approved_pending_compliance">PENDING COMPLIANCE</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <aside class="panel">
+            <h2 id="cClaimId">CLM-3002</h2>
+            <span id="cStatusBadge" class="badge badge-approved_pending_compliance">APPROVED PENDING COMPLIANCE</span>
+
+            <dl class="kv">
+                <dt>Policyholder</dt><dd id="cHolder">Marcus Tan Wei Jie</dd>
+                <dt>Payee Entity</dt><dd id="cPayee">Maju Jaya Auto Workshop Sdn Bhd</dd>
+                <dt>Payout Account</dt><dd id="cAccount">CIMB Bank · 8009123410 (Panel Workshop)</dd>
+                <dt>Net Payout</dt><dd id="cAmount">RM 6,300.00</dd>
+            </dl>
+
+            <h3>UC006 Automated Screening Rules</h3>
+            <ul class="checks" id="cRulesList">
+                <li class="pass"><span>Pass</span><span>AML / Sanctions Watchlist Check: Clear (0 hits)</span></li>
+                <li class="pass"><span>Pass</span><span>BNM Fair Treatment &amp; Turnaround SLA: Within 7 working days</span></li>
+                <li class="warn"><span>Warn</span><span>Third-Party Payee Account: Requires panel workshop bank confirmation</span></li>
+            </ul>
+
+            <div id="cActionForm">
+                <h3>Compliance Clearance / Override</h3>
+                <label for="clearanceNotes">Clearance or Block Remarks (required for audit)</label>
+                <textarea id="clearanceNotes" rows="3" placeholder="e.g. Verified CIMB account against Etiqa Approved Panel Workshop registry #PW-118..."></textarea>
+
+                <div class="actions">
+                    <button type="button" class="btn dark" onclick="clearCompliance()">Clear &amp; Release to Finance</button>
+                    <button type="button" class="btn danger" onclick="blockCompliance()">Block Payout (Freeze)</button>
+                </div>
+            </div>
+
+            <div id="financeHandoffBox" style="display:none; margin-top:16px; padding-top:12px; border-top:1px solid var(--border-light);">
+                <p class="hint" style="margin-bottom:8px;">Payment Disbursement Instruction sent to Finance Payout Queue.</p>
+                <a class="btn" style="width:100%; text-align:center;" th:href="@{/finance/requests}">View in Finance Payout Requests &rarr;</a>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<script>
+let currentCompId = 'CLM-3002';
+
+const compRecords = {
+    'CLM-3002': {
+        holder: 'Marcus Tan Wei Jie',
+        payee: 'Maju Jaya Auto Workshop Sdn Bhd',
+        account: 'CIMB Bank · 8009123410 (Panel Workshop)',
+        amount: 'RM 6,300.00',
+        rules: [
+            ['pass', 'AML / Sanctions Watchlist Check: Clear (0 hits)'],
+            ['pass', 'BNM Fair Treatment & Turnaround SLA: Within 7 working days'],
+            ['warn', 'Third-Party Payee Account: Requires panel workshop bank confirmation']
+        ]
+    },
+    'CLM-3001': {
+        holder: 'Nur Aisyah Binti Ahmad',
+        payee: 'Nur Aisyah Binti Ahmad',
+        account: 'Etiqa eMoney Wallet W-2011 (Verified Owner)',
+        amount: 'RM 3,950.00',
+        rules: [
+            ['pass', 'AML / Sanctions Watchlist Check: Clear (0 hits)'],
+            ['pass', 'Bank / eMoney Wallet Ownership Match: Exact NRIC match'],
+            ['pass', 'BNM Statutory Payout Cap & Tax Rules: Compliant']
+        ]
+    }
+};
+
+function selectComp(id, rowEl) {
+    currentCompId = id;
+    document.querySelectorAll('#compTable tbody tr').forEach(r => r.classList.remove('row-selected'));
+    rowEl.classList.add('row-selected');
+    const d = compRecords[id];
+    document.getElementById('cClaimId').textContent = id;
+    document.getElementById('cHolder').textContent = d.holder;
+    document.getElementById('cPayee').textContent = d.payee;
+    document.getElementById('cAccount').textContent = d.account;
+    document.getElementById('cAmount').textContent = d.amount;
+    document.getElementById('cRulesList').innerHTML = d.rules.map(r =>
+        `<li class="${r[0]}"><span>${r[0] === 'pass' ? 'Pass' : 'Warn'}</span><span>${r[1]}</span></li>`
+    ).join('');
+    document.getElementById('financeHandoffBox').style.display = 'none';
+}
+
+function clearCompliance() {
+    const notes = document.getElementById('clearanceNotes').value.trim();
+    if (!notes) {
+        alert('Please enter clearance remarks before approving compliance.');
+        return;
+    }
+    const badge = document.getElementById('cStatusBadge');
+    badge.className = 'badge badge-compliance_passed';
+    badge.textContent = 'COMPLIANCE PASSED';
+
+    const rowBadge = document.getElementById('rowStatus-' + currentCompId);
+    if (rowBadge) {
+        rowBadge.className = 'badge badge-compliance_passed';
+        rowBadge.textContent = 'COMPLIANCE PASSED';
+    }
+    document.getElementById('financeHandoffBox').style.display = 'block';
+    const b = document.getElementById('compBanner');
+    b.className = 'alert success';
+    b.textContent = `UC006 Cleared: ${currentCompId} passed compliance screening and Payment Disbursement Instruction was sent to Finance.`;
+    b.style.display = 'block';
+}
+
+function blockCompliance() {
+    const notes = document.getElementById('clearanceNotes').value.trim();
+    if (!notes) {
+        alert('Please enter a reason for blocking this payout.');
+        return;
+    }
+    const badge = document.getElementById('cStatusBadge');
+    badge.className = 'badge badge-compliance_failed';
+    badge.textContent = 'COMPLIANCE FAILED (BLOCKED)';
+
+    const rowBadge = document.getElementById('rowStatus-' + currentCompId);
+    if (rowBadge) {
+        rowBadge.className = 'badge badge-compliance_failed';
+        rowBadge.textContent = 'COMPLIANCE FAILED';
+    }
+    document.getElementById('financeHandoffBox').style.display = 'none';
+    const b = document.getElementById('compBanner');
+    b.className = 'alert error';
+    b.textContent = `UC006 Blocked: ${currentCompId} frozen due to compliance violation. Alert sent to SIU / Legal.`;
+    b.style.display = 'block';
+}
+</script>
+</body>
+</html>
