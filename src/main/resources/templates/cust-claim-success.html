@@ -42,31 +42,25 @@
                 <p class="customer-account-label">Status</p>
                 <p class="customer-account-number">Pending Approval</p>
 
-                <p class="customer-account-label">Account Holder</p>
+                <p class="customer-account-label">Policy Holder</p>
                 <p class="customer-account-number">NUR ADREENA BINTI MOHAMMAD FIRDAUS</p>
 
-                <p class="customer-account-label">Policy / Certificate Number</p>
+                <p class="customer-account-label">Policy ID</p>
                 <p class="customer-account-number" th:text="${policyNumber} ?: '-'">-</p>
-
-                <p class="customer-account-label">Claim Type</p>
-                <p class="customer-account-number" th:text="${claimType} ?: '-'">-</p>
 
                 <p class="customer-account-label">Incident Date</p>
                 <p class="customer-account-number" th:text="${incidentDate} ?: '-'">-</p>
+
+                <p class="customer-account-label">Claim Type</p>
+                <p class="customer-account-number" th:text="${claimType} ?: '-'">-</p>
 
                 <p class="customer-account-label">Claim Amount</p>
                 <p class="customer-account-number">
                     RM <span th:text="${claimAmount != null ? #numbers.formatDecimal(claimAmount, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</span>
                 </p>
 
-                <p class="customer-account-label">Location</p>
-                <p class="customer-account-number" th:text="${location} ?: '-'">-</p>
-
                 <p class="customer-account-label">Attached Document</p>
                 <p class="customer-account-number" th:text="${fileName} ?: 'None'">None</p>
-
-                <p class="customer-account-label">Description</p>
-                <p class="customer-account-number" th:text="${description} ?: '-'">-</p>
 
                 <div class="customer-back">
                     <a class="customer-btn customer-btn-primary" th:href="@{/customer/manageclaim}">Back to Manage Claim</a>

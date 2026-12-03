@@ -40,9 +40,14 @@
 
             <form class="customer-card customer-form" th:action="@{/customer/manageclaim}" method="post" enctype="multipart/form-data">
 
-                <label for="policyNumber">Policy / Certificate Number</label>
+                <label for="policyNumber">Policy ID</label>
                 <input type="text" id="policyNumber" name="policyNumber"
                        placeholder="e.g. POL-884920" required>
+                
+                
+                <label for="incidentDate">Incident Date</label>
+                <input type="date" id="incidentDate" name="incidentDate" required>
+
 
                 <label for="claimType">Claim Type</label>
                 <select id="claimType" name="claimType" required>
@@ -53,24 +58,13 @@
                     <option>Other</option>
                 </select>
 
-                <label for="incidentDate">Incident Date</label>
-                <input type="date" id="incidentDate" name="incidentDate" required>
-
                 <label for="claimAmount">Claim Amount (RM)</label>
                 <input type="number" id="claimAmount" name="claimAmount"
                        step="0.01" min="0.01" placeholder="0.00" required>
 
-                <label for="location">Hospital / Clinic / Incident Location</label>
-                <input type="text" id="location" name="location"
-                       placeholder="e.g. KPJ Johor Specialist Hospital">
-
                 <label for="supportingDoc">Supporting Document (PDF, JPG, PNG)</label>
                 <input type="file" id="supportingDoc" name="supportingDoc"
                        accept=".pdf,.jpg,.jpeg,.png">
-
-                <label for="description">Description</label>
-                <input type="text" id="description" name="description"
-                       placeholder="Briefly describe your claim" required>
 
                 <button type="submit" class="customer-btn customer-btn-primary">Submit Claim</button>
             </form>

@@ -41,18 +41,14 @@ public class CustomerController {
             @RequestParam(required = false) String claimType,
             @RequestParam(required = false) String incidentDate,
             @RequestParam(required = false) BigDecimal claimAmount,
-            @RequestParam(required = false) String location,
             @RequestParam(value = "supportingDoc", required = false) MultipartFile supportingDoc,
-            @RequestParam(required = false) String description,
             RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("policyNumber", policyNumber);
         redirectAttributes.addFlashAttribute("claimType", claimType);
         redirectAttributes.addFlashAttribute("incidentDate", incidentDate);
         redirectAttributes.addFlashAttribute("claimAmount", claimAmount);
-        redirectAttributes.addFlashAttribute("location", location);
         redirectAttributes.addFlashAttribute("fileName",
                 (supportingDoc != null && !supportingDoc.isEmpty()) ? supportingDoc.getOriginalFilename() : "None");
-        redirectAttributes.addFlashAttribute("description", description);
         return "redirect:/customer/manageclaim/success";
     }
 
