@@ -3,88 +3,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Payout Requests | Etiqa eMoney Finance</title>
+    <title>Finance Logs | Etiqa eMoney Finance</title>
     <link rel="stylesheet" th:href="@{/css/theme.css}">
     <link rel="stylesheet" th:href="@{/css/finance.css}">
 </head>
 <body>
-<div th:replace="~{fragments/layout :: sidebar('requests')}"></div>
+<aside class="sidebar">
+    <img class="logo" th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
+    <div class="group">Payout Processing</div>
+    <a class="nav" th:href="@{/finance/requests}">Payout Requests</a>
+    <a class="nav" th:href="@{/finance/batches}">Payout Batches</a>
+    <div class="group">Finance Logs</div>
+    <a class="nav active" th:href="@{/finance/logs}">Finance Logs</a>
+    <div class="user">Signed in as Finance Officer<br><a th:href="@{/login}">Log out</a></div>
+</aside>
 
 <main>
-    <h1 class="page-title">Payout Requests</h1>
-    <p class="page-sub">UC007 – Validate each payout request before it is credited. Open a request to see its checks, then validate or reject it.</p>
+    <h1 class="page-title">Finance Logs</h1>
+    <p class="page-sub">UC009 – Search and filter payout transaction records to track payments and check what happened to a payout. Logs are read-only.</p>
 
-    <div th:replace="~{fragments/layout :: messages}"></div>
+    <div class="alert success" role="status" th:if="${success}" th:text="${success}"></div>
+    <div class="alert error" role="alert" th:if="${error}" th:text="${error}"></div>
 
-    <div class="stats">
-        <div class="stat"><b th:text="${counts['PENDING']}">0</b><span>Pending validation</span></div>
-        <div class="stat"><b th:text="${counts['VALIDATED']}">0</b><span>Validated, not yet batched</span></div>
-        <div class="stat"><b th:text="${counts['REJECTED']}">0</b><span>Rejected</span></div>
-    </div>
+    <section class="card">
+        <form th:action="@{/finance/logs}" method="get">
+            <div class="filters">
+                <div><label for="q">Search</label><input id="q" name="q" th:value="${q}" placeholder="Payout ID, wallet ID or name"></div>
+                <div><label for="type">Type</label>
+                    <select id="type" name="type">
+                        <option value="">All types</option>
+                        <option value="SURPLUS" th:selected="${type == 'SURPLUS'}">Surplus</option>
+                        <option value="CASHBACK" th:selected="${type == 'CASHBACK'}">Cashback</option>
+                    </select></div>
+                <div><label for="action">Status</label>
+                    <select id="action" name="action">
+                        <option value="">All statuses</option>
+                        <option th:each="a : ${actions}"
+                                th:value="${a}" th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(a,'_',' ')))}" th:selected="${action == a}">Status</option>
+                    </select></div>
+                <div><label for="batchId">Batch ID</label><input id="batchId" name="batchId" th:value="${batchId}" placeholder="BT-001"></div>
+                <div><label for="from">From date</label><input type="date" id="from" name="from" th:value="${from}"></div>
+                <div><label for="to">To date</label><input type="date" id="to" name="to" th:value="${to}"></div>
+            </div>
+            <div class="actions">
+                <button class="btn dark" type="submit">Search logs</button>
+                <a class="btn ghost" th:href="@{/finance/logs}">Clear filters</a>
+            </div>
+        </form>
+    </section>
 
     <div class="layout" th:classappend="${selected != null} ? 'with-panel'">
         <section class="card">
-            <div class="tabs">
-                <a th:href="@{/finance/requests}" th:classappend="${status == ''} ? 'on'">All</a>
-                <a th:href="@{/finance/requests(status='PENDING')}" th:classappend="${status == 'PENDING'} ? 'on'">Pending</a>
-                <a th:href="@{/finance/requests(status='VALIDATED')}" th:classappend="${status == 'VALIDATED'} ? 'on'">Validated</a>
-                <a th:href="@{/finance/requests(status='REJECTED')}" th:classappend="${status == 'REJECTED'} ? 'on'">Rejected</a>
-            </div>
+            <h2 th:text="${#lists.size(logs) + ' record(s) found'}">0 record(s) found</h2>
             <div class="table-wrap">
                 <table>
                     <thead>
-                    <tr><th>Request</th><th>Policyholder</th><th>Type</th><th class="num">Amount (RM)</th><th>Requested</th><th>Status</th></tr>
+                    <tr><th>Time</th><th>Payout</th><th>Batch</th><th>Wallet</th><th>Type</th><th>Status</th><th>By</th></tr>
                     </thead>
                     <tbody>
-                    <tr th:each="r : ${requests}" th:classappend="${selected != null and selected.id == r.id} ? 'row-selected'">
-                        <td><a th:href="@{/finance/requests(status=${status},selected=${r.id})}" th:text="${r.id}">PR-1001</a></td>
-                        <td th:text="${r.policyholder}">Name</td>
-                        <td th:text="${#strings.capitalize(#strings.toLowerCase(r.type))}">Surplus</td>
-                        <td class="num" th:text="${#numbers.formatDecimal(r.amount,1,'COMMA',2,'POINT')}">0.00</td>
-                        <td th:text="${#temporals.format(r.requestedDate,'dd MMM yyyy')}">01 Jan 2026</td>
-                        <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(r.status)}" th:text="${r.status}">PENDING</span></td>
+                    <tr th:each="l : ${logs}" th:classappend="${selected != null and selected == l.payoutId} ? 'row-selected'">
+                        <td th:text="${#temporals.format(l.timestamp,'dd MMM yyyy, HH:mm')}">01 Jan 2026, 09:15</td>
+                        <td><a th:href="@{/finance/logs(q=${q},type=${type},action=${action},from=${from},to=${to},batchId=${batchId},selected=${l.payoutId})}" th:text="${l.payoutId}">PR-1001</a></td>
+                        <td th:text="${l.batchId != null} ? ${l.batchId} : '-'">-</td>
+                        <td th:text="${l.walletId}">W-2001</td>
+                        <td th:text="${#strings.capitalize(#strings.toLowerCase(l.type))}">Surplus</td>
+                        <td><span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(l.action)}" th:text="${#strings.replace(l.action,'_',' ')}">REQUESTED</span></td>
+                        <td th:text="${l.performedBy}">System</td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(requests)}"><td colspan="6" class="empty">No payout requests with this status.</td></tr>
+                    <tr th:if="${#lists.isEmpty(logs)}"><td colspan="7" class="empty">No records match these filters. Clear a filter or check the payout ID.</td></tr>
                     </tbody>
                 </table>
             </div>
         </section>
 
         <aside class="panel" th:if="${selected != null}">
-            <h2 th:text="${selected.id}">PR-1001</h2>
-            <span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(selected.status)}" th:text="${selected.status}">PENDING</span>
-            <dl class="kv">
-                <dt>Policyholder</dt><dd th:text="${selected.policyholder}">Name</dd>
-                <dt>Wallet ID</dt><dd th:text="${selected.walletId}">W-2001</dd>
-                <dt>Type</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(selected.type))}">Surplus</dd>
-                <dt>Amount</dt><dd th:text="${'RM ' + #numbers.formatDecimal(selected.amount,1,'COMMA',2,'POINT')}">RM 0.00</dd>
-                <dt>Requested</dt><dd th:text="${#temporals.format(selected.requestedDate,'dd MMM yyyy')}">01 Jan 2026</dd>
-                <dt th:if="${selected.batchId != null}">Batch</dt><dd th:if="${selected.batchId != null}" th:text="${selected.batchId}">BT-001</dd>
-                <dt th:if="${selected.rejectReason != null}">Reject reason</dt><dd th:if="${selected.rejectReason != null}" th:text="${selected.rejectReason}">Reason</dd>
-            </dl>
-
-            <h3>Validation checks</h3>
-            <ul class="checks">
-                <li th:each="c : ${checks}" th:classappend="${c.value} ? 'pass' : 'fail'">
-                    <span th:text="${c.value} ? 'Pass' : 'Fail'">Pass</span>
-                    <span th:text="${c.key}">Check</span>
+            <h2 th:text="${selected}">PR-1001</h2>
+            <p class="hint">Full history of this payout, oldest first.</p>
+            <ol class="timeline" th:if="${!#lists.isEmpty(history)}" style="list-style:none">
+                <li th:each="h : ${history}">
+                    <span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(h.action)}" th:text="${#strings.replace(h.action,'_',' ')}">REQUESTED</span>
+                    <div class="when" th:text="${#temporals.format(h.timestamp,'dd MMM yyyy, HH:mm') + ' · ' + h.performedBy}">time</div>
+                    <div th:text="${h.remark}">Remark</div>
+                    <div class="when" th:if="${h.batchId != null}" th:text="${'Batch ' + h.batchId}">Batch</div>
                 </li>
-            </ul>
-
-            <div th:if="${selected.status.name() == 'PENDING'}">
-                <form th:action="@{/finance/requests/{id}/validate(id=${selected.id})}" method="post" class="actions">
-                    <button class="btn dark" type="submit" th:disabled="${!allPassed}">Validate payout</button>
-                </form>
-                <p class="hint" th:if="${!allPassed}">Validation is turned off because a check failed. Reject the request and give a reason.</p>
-
-                <h3>Reject request</h3>
-                <form th:action="@{/finance/requests/{id}/reject(id=${selected.id})}" method="post">
-                    <label for="reason">Reason (required)</label>
-                    <textarea id="reason" name="reason" rows="3" required placeholder="For example: wallet is inactive"></textarea>
-                    <div class="actions"><button class="btn danger" type="submit">Reject payout</button></div>
-                </form>
-            </div>
-            <p class="hint" th:if="${selected.status.name() != 'PENDING'}">This request has already been handled. See its history in <a th:href="@{/finance/logs(selected=${selected.id})}">Finance Logs</a>.</p>
+            </ol>
+            <p class="empty" th:if="${#lists.isEmpty(history)}">No history found for this payout ID.</p>
         </aside>
     </div>
 </main>
