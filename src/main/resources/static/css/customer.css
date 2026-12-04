@@ -370,4 +370,11 @@ body {
 
 .customer-clickable {
   cursor: pointer;
+  border: 2px solid transparent;
+  border-left: 6px solid var(--customer-yellow);
 }
+
+.customer-clickable:hover {
+  border-color: var(--customer-yellow);
+}
+
