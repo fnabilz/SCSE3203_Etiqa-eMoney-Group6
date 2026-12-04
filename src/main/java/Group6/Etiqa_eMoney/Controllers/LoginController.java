@@ -27,6 +27,12 @@ public class LoginController {
         };
     }
 
+    @GetMapping("/")
+    public String reDirectLogin() {
+        return "redirect:/login";
+    }
+    
+
     @GetMapping("/login")
     public String getLoginPage(@RequestParam(defaultValue = "false") boolean loginFailed, Model model) {
         model.addAttribute("loginFailed", loginFailed);

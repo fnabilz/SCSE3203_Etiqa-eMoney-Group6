@@ -303,7 +303,7 @@ body {
 }
 
 .customer-btn-link {
-  background: var(--bg-subtle);
+  background: var(--bg-surface);
   color: var(--text-primary);
 }
 
