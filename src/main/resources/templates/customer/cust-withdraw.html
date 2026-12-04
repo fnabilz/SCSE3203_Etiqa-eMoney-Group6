@@ -107,7 +107,6 @@
                            step="0.01" min="0.01" th:max="${balance}" placeholder="0.00" required>
 
                     <div class="customer-back">
-                        <!-- NOTE 5 (UBAH RETURN LINK): Kembali ke step=1 dalam fail yang sama -->
                         <a class="customer-btn customer-btn-link" th:href="@{/customer/withdrawfund(step=1)}">Return</a>
                         <button type="submit" class="customer-btn customer-btn-primary">Continue</button>
                     </div>
@@ -127,7 +126,6 @@
                            inputmode="numeric" placeholder="Enter your PIN" required>
 
                     <div class="customer-back">
-                        <!-- NOTE 7 (UBAH RETURN LINK): Kembali ke step=2 -->
                         <a class="customer-btn customer-btn-link" th:href="@{/customer/withdrawfund(step=2)}">Return</a>
                         <button type="submit" class="customer-btn customer-btn-primary">Continue</button>
                     </div>
@@ -148,7 +146,6 @@
                            inputmode="numeric" placeholder="Enter 6-digit OTP" required>
 
                     <div class="customer-back">
-                        <!-- NOTE 9 (UBAH RETURN LINK): Kembali ke step=3 -->
                         <a class="customer-btn customer-btn-link" th:href="@{/customer/withdrawfund(step=3)}">Return</a>
                         <button type="submit" class="customer-btn customer-btn-primary">Confirm Withdrawal</button>
                     </div>
