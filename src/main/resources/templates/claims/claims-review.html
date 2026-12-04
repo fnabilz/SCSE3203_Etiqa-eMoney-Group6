@@ -379,8 +379,11 @@ function rotateDoc() {
 function verifyCurrentDoc() {
     const d = docs[activeDocKey];
     d.verified = true;
-    document.getElementById('tab-' + activeDocKey).textContent = d.label + ' ✓';
-    switchDoc(activeDocKey, document.getElementById('tab-' + activeDocKey));
+    
+    const tabEl = document.getElementById('tab-' + activeDocKey);
+    tabEl.textContent = d.label + ' ✓';
+    tabEl.classList.add('verified');
+    switchDoc(activeDocKey, tabEl);
 
     const verifiedCount = Object.values(docs).filter(item => item.verified).length;
     const totalCount = Object.keys(docs).length;

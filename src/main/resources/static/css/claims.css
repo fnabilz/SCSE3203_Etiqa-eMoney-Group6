@@ -207,3 +207,18 @@ main {
         text-align: left;
     }
 }
+
+/* Verified document tab appearance */
+#docTabs a.verified {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
+}
+#docTabs a.verified:hover {
+    background: #C2EBC5;
+}
+#docTabs a.verified.on {
+    background: var(--success-text);
+    color: var(--text-on-dark);
+    border-color: var(--success-text);
+}
