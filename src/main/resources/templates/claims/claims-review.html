@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Eligibility & Decision | Etiqa eMoney Claims</title>
+    <title>Eligibility &amp; Decision | Etiqa eMoney Claims</title>
     <link rel="stylesheet" th:href="@{/css/theme.css}">
     <link rel="stylesheet" th:href="@{/css/finance.css}">
     <link rel="stylesheet" th:href="@{/css/claims.css}">
@@ -22,154 +22,234 @@
 </aside>
 
 <main>
+    <div class="claims-back-top">
+        <a class="btn ghost small" th:href="@{/claims/queue}">&larr; Back to Claims Queue</a>
+    </div>
+
     <header class="page-header">
         <h1 class="page-title" th:text="${'Claim Investigation: ' + claimId}">Claim Investigation: CLM-3001</h1>
         <p class="page-sub">Complete each step in sequence: verify all uploaded documents, cross-check PAS policy coverage, then record your final approval or rejection decision.</p>
     </header>
 
-    <div id="statusBanner" class="alert success" role="status" style="display:none; margin-bottom:14px;"></div>
+    <!-- Claim Summary Strip (mirrors customer-account summary card in cust-withdraw.html) -->
+    <div class="card claims-summary-strip">
+        <div>
+            <p class="claims-meta-label">Policyholder</p>
+            <p class="claims-meta-value">Nur Aisyah Binti Ahmad</p>
+            <p class="claims-meta-label">Policy ID: <span>POL-MED-88412</span> &middot; Incident: <span>28 Nov 2026</span></p>
+        </div>
+        <div class="claims-summary-right">
+            <p class="claims-meta-label">Claimed Amount</p>
+            <p class="claims-amount-highlight">RM 4,250.00</p>
+            <span id="claimStateBadge" class="badge badge-under_review">UNDER REVIEW</span>
+        </div>
+    </div>
 
-    <!-- FULL-WIDTH LINEAR FLOW CONTAINER -->
-    <div class="layout linear-full">
+    <div id="statusBanner" class="alert success" role="status" style="display:none; margin-bottom:16px;"></div>
 
-        <!-- STEP 1: DOCUMENT REVIEW (UC004) -->
-        <section class="card" style="border-top: 5px solid var(--etiqa-amber);">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span class="badge">STEP 1 OF 3</span>
-                    <h2 style="margin:0;">Document Review &amp; Authenticity Verification</h2>
-                </div>
-                <div style="display:flex; align-items:center; gap:10px;">
+    <!-- STEP-BY-STEP WIZARD + RIGHT PROGRESS SIDEBAR (matches cust-withdraw.html) -->
+    <div class="claims-wizard-layout">
+
+        <!-- LEFT COLUMN: ACTIVE STEP CARD -->
+        <div>
+            <!-- STEP 1: DOCUMENT REVIEW & AUTHENTICITY VERIFICATION -->
+            <section id="stepPanel-1" class="card claims-step-card">
+                <div class="claims-step-header">
+                    <h2 class="claims-step-title">1. Document Review &amp; Authenticity Verification</h2>
                     <span class="hint" id="docProgressText" style="margin:0;">0 of 3 documents verified</span>
-                    <span id="claimStateBadge" class="badge badge-under_review">UNDER REVIEW</span>
-                </div>
-            </div>
-
-            <div class="tabs" id="docTabs" style="margin-bottom:10px;">
-                <a href="#" class="on" id="tab-invoice" onclick="switchDoc('invoice', this); return false;">1. Hospital Tax Invoice (PDF)</a>
-                <a href="#" id="tab-medical" onclick="switchDoc('medical', this); return false;">2. Attending Physician Report</a>
-                <a href="#" id="tab-ic" onclick="switchDoc('ic', this); return false;">3. Claimant NRIC / KYC</a>
-            </div>
-
-            <div class="doc-preview">
-                <div class="doc-toolbar">
-                    <span id="docTitle" style="font-weight:700; font-size:14px;">INV-2026-88912.pdf (Page 1 of 1)</span>
-                    <div class="actions" style="margin:0;">
-                        <button type="button" class="btn small ghost" onclick="zoomDoc(0.1)">Zoom +</button>
-                        <button type="button" class="btn small ghost" onclick="zoomDoc(-0.1)">Zoom -</button>
-                        <button type="button" class="btn small ghost" onclick="rotateDoc()">Rotate 90°</button>
-                        <button type="button" class="btn small" id="btnVerifyCurrentDoc" onclick="verifyCurrentDoc()">Mark Document Verified</button>
-                    </div>
-                </div>
-                <div style="overflow:auto; max-height:280px;">
-                    <div class="doc-canvas" id="docCanvas">
-                        <h4>SUNWAY MEDICAL CENTRE · OFFICIAL TAX INVOICE</h4>
-                        <p><strong>Invoice No:</strong> INV-2026-88912 &nbsp;|&nbsp; <strong>Admission Date:</strong> 28 Nov 2026</p>
-                        <p><strong>Patient Name:</strong> Nur Aisyah Binti Ahmad (NRIC: 940512-10-****)</p>
-                        <p><strong>Diagnosis:</strong> Acute Appendicitis – Laparoscopic Appendectomy</p>
-                        <p><strong>Itemised Charges:</strong> Room &amp; Board (RM 650.00) + Surgical &amp; Ward Fees (RM 3,600.00)</p>
-                        <p style="font-size:15px; margin-top:8px;"><strong>Total Billed Amount: RM 4,250.00</strong></p>
-                    </div>
-                </div>
-                <div class="doc-meta-strip">
-                    <span id="docHash">SHA-256: 9f84c2...e10a (Unique)</span>
-                    <span id="docExif">Metadata: Original Hospital E-Billing PDF (Unmodified)</span>
-                    <span id="docTagStatus">Tag: <strong style="color:var(--etiqa-amber);">Pending Verification</strong></span>
-                </div>
-            </div>
-
-            <h3 style="margin:10px 0 6px 0;">Automated Authenticity &amp; OCR Checklist</h3>
-            <ul class="checks" id="docChecklist" style="margin:0;">
-                <li class="pass"><span>Pass</span><span>Original Hospital Tax Invoice matches OCR amount (RM 4,250.00)</span></li>
-                <li class="pass"><span>Pass</span><span>EXIF / PDF metadata integrity check passed (No tampering detected)</span></li>
-                <li class="pass"><span>Pass</span><span>No duplicate receipt number or file hash across historical Etiqa claims</span></li>
-            </ul>
-        </section>
-
-        <!-- STEP 2: POLICY & COVERAGE CROSS-CHECK (UC004) -->
-        <section class="card" id="step2Section" style="border-top: 5px solid var(--etiqa-charcoal);">
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px;">
-                <span class="badge">STEP 2 OF 3</span>
-                <h2 style="margin:0;">PAS Policy &amp; Coverage Cross-Check</h2>
-            </div>
-            <p class="hint" style="margin:0 0 10px 0;">Verify policy validity, waiting periods, exclusions, and remaining coverage limits before unlocking adjudication.</p>
-
-            <dl class="kv compact">
-                <div class="kv-item"><dt>Policy Number</dt><dd>POL-MED-88412 (Premier Medical Plus)</dd></div>
-                <div class="kv-item"><dt>Policy Status</dt><dd><span class="badge badge-verified">ACTIVE</span></dd></div>
-                <div class="kv-item"><dt>Coverage Period</dt><dd>01 Jan – 31 Dec 2026 (Incident: 28 Nov 2026)</dd></div>
-                <div class="kv-item"><dt>Waiting Period</dt><dd>30-Day General &amp; Specified Cleared</dd></div>
-                <div class="kv-item"><dt>Annual Limit</dt><dd>RM 100,000.00 (Rem: RM 95,750.00)</dd></div>
-                <div class="kv-item"><dt>Deductible</dt><dd>RM 300.00 / disability (Co-Ins: RM 0.00)</dd></div>
-            </dl>
-
-            <div class="actions" style="margin-top:8px;">
-                <button type="button" class="btn dark" id="btnVerifyEligibility" onclick="confirmEligibility()" disabled>Confirm Eligibility &amp; Proceed to Decision</button>
-                <button type="button" class="btn ghost" onclick="holdRequestInfo()">Hold &amp; Request Missing Info (Pending Info)</button>
-                <button type="button" class="btn danger" onclick="unlockForRejection()">Flag Invalid / Reject Immediately</button>
-            </div>
-            <p class="hint" id="step2Hint" style="margin:6px 0 0 0;">Verify all 3 documents in Step 1 to enable eligibility confirmation, or click "Flag Invalid / Reject Immediately" if a document fails inspection.</p>
-        </section>
-
-        <!-- STEP 3: ADJUDICATION & FINAL DECISION (UC005) -->
-        <section class="card" id="step3Section" style="border-top: 5px solid var(--etiqa-amber); opacity: 0.55; pointer-events: none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span class="badge">STEP 3 OF 3</span>
-                    <h2 style="margin:0;">Adjudication &amp; Final Decision</h2>
-                </div>
-                <span id="step3LockBadge" class="badge">LOCKED (COMPLETE STEP 2 FIRST)</span>
-            </div>
-
-            <div class="payout-box" style="margin-bottom:6px;">
-                <div class="payout-row"><span>Claimed Amount</span><span>RM 4,250.00</span></div>
-                <div class="payout-row"><span>Less: Policy Deductible</span><span>- RM 300.00</span></div>
-                <div class="payout-row"><span>Less: Non-Covered Items</span><span>- RM 0.00</span></div>
-                <div class="payout-row total"><span>Net Payable Amount (Officer Limit: RM 10,000.00)</span><span id="netPayableText">RM 3,950.00</span></div>
-            </div>
-
-            <div class="decision-grid">
-                <!-- OPTION A: APPROVE -->
-                <div class="decision-card" style="display:flex; flex-direction:column; justify-content:space-between;">
-                    <div>
-                        <h3 style="margin-top:0;">Option A: Approve Claim</h3>
-                        <p class="hint">Approving locks this adjudication and automatically routes the claim to Compliance Check for final payout release.</p>
-                    </div>
-                    <button type="button" class="btn dark" id="btnApproveClaim" style="width:100%;" onclick="approveClaim()">Approve Payout (RM 3,950.00)</button>
                 </div>
 
-                <!-- OPTION B: NOT APPROVE -->
-                <div class="decision-card">
-                    <h3 style="margin-top:0;">Option B: Not Approve Claim</h3>
-                    <form onsubmit="rejectClaim(event)">
-                        <label for="rejectCode">Rejection Reason Code (required)</label>
-                        <select id="rejectCode" required>
-                            <option value="">-- Select standardized reason code --</option>
-                            <option value="POL_LAPSED">POL_LAPSED – Policy Lapsed / Inactive</option>
-                            <option value="EXCLUDED_PERIL">EXCLUDED_PERIL – Excluded Condition or Peril</option>
-                            <option value="INSUFFICIENT_EVIDENCE">INSUFFICIENT_EVIDENCE – Missing or Unreadable Proof</option>
-                            <option value="FRAUD_SUSPECTED">FRAUD_SUSPECTED – Altered or Duplicate Document</option>
-                        </select>
+                <div class="tabs" id="docTabs" style="margin-bottom:12px;">
+                    <a href="#" class="on" id="tab-invoice" onclick="switchDoc('invoice', this); return false;">1. Hospital Tax Invoice (PDF)</a>
+                    <a href="#" id="tab-medical" onclick="switchDoc('medical', this); return false;">2. Attending Physician Report</a>
+                    <a href="#" id="tab-ic" onclick="switchDoc('ic', this); return false;">3. Claimant NRIC / KYC</a>
+                </div>
 
-                        <label for="rejectRemarks" style="margin-top:8px;">Mandatory Justification Remarks</label>
-                        <textarea id="rejectRemarks" rows="2" required placeholder="Provide clear justification for the rejection notice and audit trail..."></textarea>
-
-                        <div class="actions" style="margin-top:10px;">
-                            <button type="submit" class="btn danger" style="width:100%;">Mark as Not Approved</button>
+                <div class="doc-preview">
+                    <div class="doc-toolbar">
+                        <span id="docTitle" style="font-weight:700; font-size:14px;">INV-2026-88912.pdf (Page 1 of 1)</span>
+                        <div class="actions" style="margin:0;">
+                            <button type="button" class="btn small ghost" onclick="zoomDoc(0.1)">Zoom +</button>
+                            <button type="button" class="btn small ghost" onclick="zoomDoc(-0.1)">Zoom -</button>
+                            <button type="button" class="btn small ghost" onclick="rotateDoc()">Rotate 90&deg;</button>
+                            <button type="button" class="btn small" id="btnVerifyCurrentDoc" onclick="verifyCurrentDoc()">Mark Document Verified</button>
                         </div>
-                    </form>
+                    </div>
+                    <div style="overflow:auto; max-height:280px;">
+                        <div class="doc-canvas" id="docCanvas">
+                            <h4>SUNWAY MEDICAL CENTRE &middot; OFFICIAL TAX INVOICE</h4>
+                            <p><strong>Invoice No:</strong> INV-2026-88912 &nbsp;|&nbsp; <strong>Admission Date:</strong> 28 Nov 2026</p>
+                            <p><strong>Patient Name:</strong> Nur Aisyah Binti Ahmad (NRIC: 940512-10-****)</p>
+                            <p><strong>Diagnosis:</strong> Acute Appendicitis &ndash; Laparoscopic Appendectomy</p>
+                            <p><strong>Itemised Charges:</strong> Room &amp; Board (RM 650.00) + Surgical &amp; Ward Fees (RM 3,600.00)</p>
+                            <p style="font-size:15px; margin-top:8px;"><strong>Total Billed Amount: RM 4,250.00</strong></p>
+                        </div>
+                    </div>
+                    <div class="doc-meta-strip">
+                        <span id="docHash">SHA-256: 9f84c2...e10a (Unique)</span>
+                        <span id="docExif">Metadata: Original Hospital E-Billing PDF (Unmodified)</span>
+                        <span id="docTagStatus">Tag: <strong style="color:var(--etiqa-amber);">Pending Verification</strong></span>
+                    </div>
                 </div>
-            </div>
 
-            <div id="nextStepBox" style="display:none; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-light); text-align:right;">
-                <a id="nextStepLink" class="btn" th:href="@{/claims/compliance(selected=${claimId})}">Proceed to Compliance Check &rarr;</a>
-            </div>
-        </section>
+                <h3 style="margin:12px 0 8px 0;">Automated Authenticity &amp; OCR Checklist</h3>
+                <ul class="checks" id="docChecklist" style="margin:0;">
+                    <li class="pass"><span>Pass</span><span>Original Hospital Tax Invoice matches OCR amount (RM 4,250.00)</span></li>
+                    <li class="pass"><span>Pass</span><span>EXIF / PDF metadata integrity check passed (No tampering detected)</span></li>
+                    <li class="pass"><span>Pass</span><span>No duplicate receipt number or file hash across historical Etiqa claims</span></li>
+                </ul>
+
+                <p class="hint" id="step1Hint" style="margin-top:12px;">Inspect and mark all 3 supporting documents as verified to continue to Step 2.</p>
+
+                <div class="claims-step-actions">
+                    <a class="btn ghost" th:href="@{/claims/queue}">Return</a>
+                    <button type="button" class="btn" id="btnStep1Continue" onclick="goToStep(2)" disabled>Continue</button>
+                </div>
+            </section>
+
+            <!-- STEP 2: PAS POLICY & COVERAGE CROSS-CHECK -->
+            <section id="stepPanel-2" class="card claims-step-card" style="display:none;">
+                <h2 class="claims-step-title">2. PAS Policy &amp; Coverage Cross-Check</h2>
+                <p class="hint" style="margin:0 0 14px 0;">Verify policy validity, waiting periods, exclusions, and remaining coverage limits before proceeding to final decision.</p>
+
+                <dl class="kv compact">
+                    <div class="kv-item"><dt>Policy Number</dt><dd>POL-MED-88412 (Premier Medical Plus)</dd></div>
+                    <div class="kv-item"><dt>Policy Status</dt><dd><span class="badge badge-verified">ACTIVE</span></dd></div>
+                    <div class="kv-item"><dt>Coverage Period</dt><dd>01 Jan &ndash; 31 Dec 2026 (Incident: 28 Nov 2026)</dd></div>
+                    <div class="kv-item"><dt>Waiting Period</dt><dd>30-Day General &amp; Specified Cleared</dd></div>
+                    <div class="kv-item"><dt>Annual Limit</dt><dd>RM 100,000.00 (Rem: RM 95,750.00)</dd></div>
+                    <div class="kv-item"><dt>Deductible</dt><dd>RM 300.00 / disability (Co-Ins: RM 0.00)</dd></div>
+                </dl>
+
+                <div class="actions" style="margin-top:12px;">
+                    <button type="button" class="btn ghost" onclick="holdRequestInfo()">Hold &amp; Request Missing Info (Pending Info)</button>
+                    <button type="button" class="btn danger" onclick="flagForRejection()">Flag Invalid / Proceed to Reject</button>
+                </div>
+
+                <div class="claims-step-actions">
+                    <button type="button" class="btn ghost" onclick="goToStep(1)">Return</button>
+                    <button type="button" class="btn" onclick="confirmEligibilityAndContinue()">Confirm Eligibility &amp; Continue</button>
+                </div>
+            </section>
+
+            <!-- STEP 3: ADJUDICATION & FINAL DECISION -->
+            <section id="stepPanel-3" class="card claims-step-card" style="display:none;">
+                <div class="claims-step-header">
+                    <h2 class="claims-step-title">3. Adjudication &amp; Final Decision</h2>
+                    <span id="step3ModeBadge" class="badge badge-verified">ELIGIBLE FOR PAYOUT</span>
+                </div>
+
+                <div class="payout-box" style="margin-bottom:14px;">
+                    <div class="payout-row"><span>Claimed Amount</span><span>RM 4,250.00</span></div>
+                    <div class="payout-row"><span>Less: Policy Deductible</span><span>- RM 300.00</span></div>
+                    <div class="payout-row"><span>Less: Non-Covered Items</span><span>- RM 0.00</span></div>
+                    <div class="payout-row total"><span>Net Payable Amount (Officer Limit: RM 10,000.00)</span><span id="netPayableText">RM 3,950.00</span></div>
+                </div>
+
+                <div class="decision-grid">
+                    <!-- OPTION A: APPROVE -->
+                    <div class="decision-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                        <div>
+                            <h3 style="margin-top:0;">Option A: Approve Claim</h3>
+                            <p class="hint">Approving locks this adjudication and automatically routes the claim to Compliance Check for final payout release.</p>
+                        </div>
+                        <button type="button" class="btn dark" id="btnApproveClaim" style="width:100%;" onclick="approveClaim()">Approve Payout (RM 3,950.00)</button>
+                    </div>
+
+                    <!-- OPTION B: NOT APPROVE -->
+                    <div class="decision-card">
+                        <h3 style="margin-top:0;">Option B: Not Approve Claim</h3>
+                        <form onsubmit="rejectClaim(event)">
+                            <label for="rejectCode">Rejection Reason Code (required)</label>
+                            <select id="rejectCode" required>
+                                <option value="">-- Select standardized reason code --</option>
+                                <option value="POL_LAPSED">POL_LAPSED &ndash; Policy Lapsed / Inactive</option>
+                                <option value="EXCLUDED_PERIL">EXCLUDED_PERIL &ndash; Excluded Condition or Peril</option>
+                                <option value="INSUFFICIENT_EVIDENCE">INSUFFICIENT_EVIDENCE &ndash; Missing or Unreadable Proof</option>
+                                <option value="FRAUD_SUSPECTED">FRAUD_SUSPECTED &ndash; Altered or Duplicate Document</option>
+                            </select>
+
+                            <label for="rejectRemarks" style="margin-top:8px;">Mandatory Justification Remarks</label>
+                            <textarea id="rejectRemarks" rows="2" required placeholder="Provide clear justification for the rejection notice and audit trail..."></textarea>
+
+                            <div class="actions" style="margin-top:10px;">
+                                <button type="submit" class="btn danger" style="width:100%;">Mark as Not Approved</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="claims-step-actions">
+                    <button type="button" class="btn ghost" onclick="goToStep(2)">Return</button>
+                </div>
+            </section>
+
+            <!-- STEP 4: ADJUDICATION DECISION SUMMARY / RECEIPT (mirrors step 5 in cust-withdraw.html) -->
+            <section id="stepPanel-4" class="card claims-step-card" style="display:none;">
+                <h2 class="claims-step-title" id="receiptHeading">Adjudication Recorded &mdash; Decision Summary</h2>
+
+                <p class="claims-meta-label">Decision Status</p>
+                <p class="claims-meta-value" id="receiptStatus">Approved (Pending Compliance)</p>
+
+                <p class="claims-meta-label">Claim ID</p>
+                <p class="claims-meta-value" th:text="${claimId}">CLM-3001</p>
+
+                <p class="claims-meta-label">Policyholder</p>
+                <p class="claims-meta-value">Nur Aisyah Binti Ahmad</p>
+
+                <p class="claims-meta-label">Policy Number</p>
+                <p class="claims-meta-value">POL-MED-88412 (Premier Medical Plus)</p>
+
+                <div id="receiptApproveDetails">
+                    <p class="claims-meta-label">Net Approved Payout</p>
+                    <p class="claims-meta-value">RM 3,950.00</p>
+
+                    <p class="claims-meta-label">Next Workflow Stage</p>
+                    <p class="claims-meta-value">UC006 Compliance &amp; Regulatory Screening</p>
+                </div>
+
+                <div id="receiptRejectDetails" style="display:none;">
+                    <p class="claims-meta-label">Rejection Reason Code</p>
+                    <p class="claims-meta-value" id="receiptRejectCode">-</p>
+
+                    <p class="claims-meta-label">Justification Remarks</p>
+                    <p class="claims-meta-value" id="receiptRejectRemarks">-</p>
+                </div>
+
+                <div class="claims-step-actions">
+                    <a class="btn ghost" th:href="@{/claims/queue}">Back to Claims Queue</a>
+                    <a id="nextComplianceBtn" class="btn" th:href="@{/claims/compliance(selected=${claimId})}">Proceed to Compliance Check &rarr;</a>
+                </div>
+            </section>
+        </div>
+
+        <!-- RIGHT SIDEBAR: PROGRESS CARD (mirrors customer-progress-card in cust-withdraw.html) -->
+        <aside class="card claims-progress-card" id="progressSidebar">
+            <h2 class="claims-progress-title">Progress</h2>
+            <p class="claims-progress-sub">Step <span id="progressStepNum">1</span> of 3</p>
+            <ul class="claims-progress-list">
+                <li class="claims-progress-item is-current" id="progItem-1" onclick="tryJumpStep(1)">
+                    <span class="claims-progress-num">1</span>
+                    <span>Document Review</span>
+                </li>
+                <li class="claims-progress-item" id="progItem-2" onclick="tryJumpStep(2)">
+                    <span class="claims-progress-num">2</span>
+                    <span>Policy Cross-Check</span>
+                </li>
+                <li class="claims-progress-item" id="progItem-3" onclick="tryJumpStep(3)">
+                    <span class="claims-progress-num">3</span>
+                    <span>Final Decision</span>
+                </li>
+            </ul>
+        </aside>
 
     </div>
 </main>
 
 <script>
+let currentStep = 1;
+let maxUnlockedStep = 1;
+let allowApproveDecision = true;
 let currentZoom = 1.0;
 let currentRotation = 0;
 let activeDocKey = 'invoice';
@@ -181,10 +261,10 @@ const docs = {
         hash: 'SHA-256: 9f84c2...e10a (Unique)',
         exif: 'Metadata: Original Hospital E-Billing PDF (Unmodified)',
         verified: false,
-        html: `<h4>SUNWAY MEDICAL CENTRE · OFFICIAL TAX INVOICE</h4>
+        html: `<h4>SUNWAY MEDICAL CENTRE &middot; OFFICIAL TAX INVOICE</h4>
                <p><strong>Invoice No:</strong> INV-2026-88912 &nbsp;|&nbsp; <strong>Admission Date:</strong> 28 Nov 2026</p>
                <p><strong>Patient Name:</strong> Nur Aisyah Binti Ahmad (NRIC: 940512-10-****)</p>
-               <p><strong>Diagnosis:</strong> Acute Appendicitis – Laparoscopic Appendectomy</p>
+               <p><strong>Diagnosis:</strong> Acute Appendicitis &ndash; Laparoscopic Appendectomy</p>
                <p><strong>Itemised Charges:</strong> Room &amp; Board (RM 650.00) + Surgical &amp; Ward Fees (RM 3,600.00)</p>
                <p style="font-size:15px; margin-top:8px;"><strong>Total Billed Amount: RM 4,250.00</strong></p>`
     },
@@ -203,7 +283,7 @@ const docs = {
         label: '3. Claimant NRIC / KYC',
         title: 'NRIC-FRONT-BACK.jpg (Verified KYC)',
         hash: 'SHA-256: 7e09a1...33f9 (Matches PAS)',
-        exif: 'Metadata: Camera JPEG · No Photoshop/Editor signatures',
+        exif: 'Metadata: Camera JPEG &middot; No Photoshop/Editor signatures',
         verified: false,
         html: `<h4>CLAIMANT IDENTITY VERIFICATION (MYKAD)</h4>
                <p><strong>Full Name:</strong> NUR AISYAH BINTI AHMAD</p>
@@ -211,6 +291,53 @@ const docs = {
                <p><strong>eMoney Wallet Linked:</strong> W-2011 (Verified Active)</p>`
     }
 };
+
+function goToStep(step) {
+    currentStep = step;
+    if (step <= 3 && step > maxUnlockedStep) {
+        maxUnlockedStep = step;
+    }
+
+    for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById('stepPanel-' + i);
+        if (panel) panel.style.display = (i === step) ? 'block' : 'none';
+    }
+
+    const sidebar = document.getElementById('progressSidebar');
+    const layout = document.querySelector('.claims-wizard-layout');
+
+    if (step === 4) {
+        sidebar.style.display = 'none';
+        layout.classList.add('is-complete');
+    } else {
+        sidebar.style.display = 'block';
+        layout.classList.remove('is-complete');
+        document.getElementById('progressStepNum').textContent = step;
+
+        for (let i = 1; i <= 3; i++) {
+            const item = document.getElementById('progItem-' + i);
+            const numEl = item.querySelector('.claims-progress-num');
+            item.classList.remove('is-current', 'is-done');
+            if (i < step) {
+                item.classList.add('is-done');
+                numEl.textContent = '✓';
+            } else if (i === step) {
+                item.classList.add('is-current');
+                numEl.textContent = String(i);
+            } else {
+                numEl.textContent = String(i);
+            }
+        }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function tryJumpStep(targetStep) {
+    if (targetStep <= maxUnlockedStep && currentStep !== 4) {
+        goToStep(targetStep);
+    }
+}
 
 function switchDoc(key, el) {
     activeDocKey = key;
@@ -260,9 +387,9 @@ function verifyCurrentDoc() {
     document.getElementById('docProgressText').textContent = `${verifiedCount} of ${totalCount} documents verified`;
 
     if (verifiedCount === totalCount) {
-        document.getElementById('btnVerifyEligibility').disabled = false;
-        document.getElementById('step2Hint').textContent = 'All 3 documents verified. Confirm PAS policy eligibility below to unlock Step 3.';
-        showBanner('All 3 documents verified! Proceed to Step 2 to confirm PAS policy eligibility.', 'success');
+        document.getElementById('btnStep1Continue').disabled = false;
+        document.getElementById('step1Hint').textContent = 'All 3 documents verified. Click Continue to proceed to Step 2 (Policy Cross-Check).';
+        showBanner('All 3 documents verified! Click Continue to proceed to Step 2.', 'success');
     } else {
         const nextKey = Object.keys(docs).find(k => !docs[k].verified);
         if (nextKey) {
@@ -272,30 +399,30 @@ function verifyCurrentDoc() {
     }
 }
 
-function confirmEligibility() {
+function confirmEligibilityAndContinue() {
     const badge = document.getElementById('claimStateBadge');
     badge.className = 'badge badge-eligibility_verified';
     badge.textContent = 'ELIGIBILITY VERIFIED';
 
-    unlockStep3(true);
-    showBanner('Claim eligibility verified. Step 3 (Adjudication Decision) is now unlocked.', 'success');
-    document.getElementById('step3Section').scrollIntoView({ behavior: 'smooth' });
+    allowApproveDecision = true;
+    document.getElementById('btnApproveClaim').disabled = false;
+    const modeBadge = document.getElementById('step3ModeBadge');
+    modeBadge.className = 'badge badge-verified';
+    modeBadge.textContent = 'ELIGIBLE FOR PAYOUT';
+
+    showBanner('Claim eligibility verified. Record your final decision in Step 3.', 'success');
+    goToStep(3);
 }
 
-function unlockForRejection() {
-    unlockStep3(false);
-    showBanner('Claim flagged for rejection. Complete Option B in Step 3 with a standardized reason code.', 'error');
-    document.getElementById('step3Section').scrollIntoView({ behavior: 'smooth' });
-}
+function flagForRejection() {
+    allowApproveDecision = false;
+    document.getElementById('btnApproveClaim').disabled = true;
+    const modeBadge = document.getElementById('step3ModeBadge');
+    modeBadge.className = 'badge badge-not_approved';
+    modeBadge.textContent = 'FLAGGED FOR REJECTION';
 
-function unlockStep3(allowApprove) {
-    const step3 = document.getElementById('step3Section');
-    step3.style.opacity = '1';
-    step3.style.pointerEvents = 'auto';
-    const lockBadge = document.getElementById('step3LockBadge');
-    lockBadge.className = 'badge badge-verified';
-    lockBadge.textContent = 'READY FOR DECISION';
-    document.getElementById('btnApproveClaim').disabled = !allowApprove;
+    showBanner('Claim flagged as invalid. Complete Option B in Step 3 with a standardized reason code.', 'error');
+    goToStep(3);
 }
 
 function holdRequestInfo() {
@@ -310,20 +437,36 @@ function approveClaim() {
     const badge = document.getElementById('claimStateBadge');
     badge.className = 'badge badge-approved_pending_compliance';
     badge.textContent = 'APPROVED PENDING COMPLIANCE';
-    document.getElementById('nextStepBox').style.display = 'block';
+
+    document.getElementById('receiptHeading').textContent = 'Adjudication Approved — Decision Summary';
+    document.getElementById('receiptStatus').textContent = 'Approved (Pending Compliance Check)';
+    document.getElementById('receiptApproveDetails').style.display = 'block';
+    document.getElementById('receiptRejectDetails').style.display = 'none';
+    document.getElementById('nextComplianceBtn').style.display = 'inline-block';
+
     showBanner('APPROVED (RM 3,950.00). Routed to Compliance Check.', 'success');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    goToStep(4);
 }
 
 function rejectClaim(e) {
     e.preventDefault();
     const code = document.getElementById('rejectCode').value;
+    const remarks = document.getElementById('rejectRemarks').value;
+
     const badge = document.getElementById('claimStateBadge');
     badge.className = 'badge badge-not_approved';
     badge.textContent = 'NOT APPROVED';
-    document.getElementById('nextStepBox').style.display = 'none';
+
+    document.getElementById('receiptHeading').textContent = 'Claim Not Approved — Rejection Summary';
+    document.getElementById('receiptStatus').textContent = 'Not Approved';
+    document.getElementById('receiptApproveDetails').style.display = 'none';
+    document.getElementById('receiptRejectDetails').style.display = 'block';
+    document.getElementById('receiptRejectCode').textContent = code;
+    document.getElementById('receiptRejectRemarks').textContent = remarks;
+    document.getElementById('nextComplianceBtn').style.display = 'none';
+
     showBanner(`NOT APPROVED (${code}). Formal rejection notice generated.`, 'error');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    goToStep(4);
 }
 
 function showBanner(msg, type) {

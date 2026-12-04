@@ -2,26 +2,154 @@
 main {
     max-width: 100% !important;
     width: 100%;
-    padding: 16px 20px !important;
+    padding: 20px 28px 40px !important;
     box-sizing: border-box;
+}
+.claims-back-top {
+    margin-bottom: 14px;
 }
 .page-header {
-    margin-bottom: 14px !important;
+    margin-bottom: 16px !important;
 }
-.layout.linear-full {
+
+/* Claim Summary Strip (mirrors .customer-account in customer.css) */
+.claims-summary-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px !important;
+    padding: 16px 22px !important;
+    border-left: 6px solid var(--etiqa-amber);
+}
+.claims-summary-right {
+    text-align: right;
+}
+.claims-meta-label {
+    margin: 0 0 3px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+.claims-meta-value {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.claims-summary-strip .claims-meta-value {
+    margin-bottom: 4px;
+}
+.claims-amount-highlight {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+/* Step-by-Step Wizard Layout (mirrors .customer-withdraw-layout in customer.css) */
+.claims-wizard-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 20px;
+    align-items: start;
+    width: 100%;
+}
+.claims-wizard-layout.is-complete {
+    grid-template-columns: minmax(0, 1fr);
+}
+.claims-step-card {
+    width: 100%;
+    margin: 0 !important;
+    padding: 22px 24px !important;
+}
+.claims-step-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.claims-step-title {
+    margin: 0 0 14px !important;
+    font-size: 18px;
+    font-weight: 700;
+}
+.claims-step-header .claims-step-title {
+    margin-bottom: 0 !important;
+}
+.claims-step-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-light);
+}
+
+/* Right Progress Card (mirrors .customer-progress-card in customer.css) */
+.claims-progress-card {
+    padding: 20px !important;
+    margin: 0 !important;
+    position: sticky;
+    top: 20px;
+}
+.claims-progress-title {
+    margin: 0 0 4px !important;
+    font-size: 16px;
+    font-weight: 700;
+}
+.claims-progress-sub {
+    margin: 0 0 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.claims-progress-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    width: 100%;
-    max-width: 100%;
+    gap: 12px;
 }
-.layout.linear-full > .card {
-    width: 100%;
-    max-width: 100%;
-    margin: 0 !important;
-    padding: 16px 18px !important;
-    box-sizing: border-box;
+.claims-progress-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
 }
+.claims-progress-item.is-current {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+.claims-progress-item.is-done {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+.claims-progress-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.claims-progress-item.is-current .claims-progress-num {
+    background: var(--etiqa-amber);
+}
+.claims-progress-item.is-done .claims-progress-num {
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+/* Document viewer & compact policy/decision grids */
 .doc-preview {
     margin-bottom: 12px !important;
 }
@@ -31,14 +159,14 @@ main {
 .kv.compact {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 8px 20px;
+    gap: 8px 16px;
     margin: 10px 0 14px 0;
 }
 .kv-item {
     display: flex;
     justify-content: space-between;
     gap: 10px;
-    padding: 6px 10px;
+    padding: 7px 10px;
     background: rgba(0, 0, 0, 0.02);
     border-radius: 6px;
     border: 1px solid var(--border-light);
@@ -53,15 +181,29 @@ main {
 }
 .decision-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 16px;
     margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border-light);
 }
 .decision-card {
     padding: 14px;
     border: 1px solid var(--border-light);
     border-radius: 8px;
     background: rgba(0, 0, 0, 0.015);
+}
+
+@media (max-width: 960px) {
+    .claims-wizard-layout {
+        grid-template-columns: 1fr;
+    }
+    .claims-progress-card {
+        position: static;
+    }
+    .claims-summary-strip {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .claims-summary-right {
+        text-align: left;
+    }
 }
