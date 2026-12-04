@@ -44,7 +44,7 @@
 
                 <h2 class="customer-section-title">My Claims</h2>
 
-                <div class="customer-card customer-account">
+                <div class="customer-card customer-account" onclick="openClaimModal()" style="cursor: pointer;">
                     <div>
                         <p class="customer-account-label">CLM-3011 &middot; Medical &middot; 12 Nov 2026</p>
                         <p class="customer-account-number">Outpatient treatment claim</p>
@@ -52,7 +52,7 @@
                     <p class="customer-account-number">Approved</p>
                 </div>
 
-                <div class="customer-card customer-account">
+                <div class="customer-card customer-account" style="cursor: pointer;">
                     <div>
                         <p class="customer-account-label">CLM-3012 &middot; Hospitalisation &middot; 25 Nov 2026</p>
                         <p class="customer-account-number">Hospital admission claim</p>
@@ -60,7 +60,7 @@
                     <p class="customer-account-number">Under Review</p>
                 </div>
 
-                <div class="customer-card customer-account">
+                <div class="customer-card customer-account" style="cursor: pointer;">
                     <div>
                         <p class="customer-account-label">CLM-3013 &middot; Accident &middot; 01 Dec 2026</p>
                         <p class="customer-account-number">Accident injury claim</p>
@@ -170,6 +170,51 @@
     </main>
 
 </div>
+
+<div id="claimDetailModal" class="customer-modal-backdrop" style="display: none;" onclick="closeClaimModal(event)">
+    <div class="customer-card customer-form customer-modal-card">
+        <h2 class="customer-section-title">Claim Details — CLM-3011</h2>
+
+        <p class="customer-account-label">Account Holder</p>
+        <p class="customer-account-number" th:text="${customerName}">Ahmad bin Abu</p>
+
+        <p class="customer-account-label">Claim ID &amp; Type</p>
+        <p class="customer-account-number">CLM-3011 &middot; Medical</p>
+
+        <p class="customer-account-label">Incident Date</p>
+        <p class="customer-account-number">12 Nov 2026</p>
+
+        <p class="customer-account-label">Description</p>
+        <p class="customer-account-number">Outpatient treatment claim</p>
+
+        <p class="customer-account-label">Claim Amount</p>
+        <p class="customer-account-number">RM 150.00</p>
+
+        <p class="customer-account-label">Status</p>
+        <p class="customer-account-number">Approved</p>
+
+        <div class="customer-back customer-action-spaced">
+            <button type="button" class="customer-btn customer-btn-primary" onclick="closeClaimModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openClaimModal() {
+        const modal = document.getElementById('claimDetailModal');
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+    }
+
+    function closeClaimModal(event) {
+        const modal = document.getElementById('claimDetailModal');
+        if (!modal) return;
+        if (!event || event.target === modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
 
 </body>
 </html>
