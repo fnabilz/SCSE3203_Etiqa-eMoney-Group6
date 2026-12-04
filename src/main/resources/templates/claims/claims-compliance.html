@@ -82,7 +82,7 @@
                 <dt>Net Payout</dt><dd id="cAmount">RM 6,300.00</dd>
             </dl>
 
-            <h3>UC006 Automated Screening Rules</h3>
+            <h3>Automated Screening Rules</h3>
             <ul class="checks" id="cRulesList">
                 <li class="pass"><span>Pass</span><span>AML / Sanctions Watchlist Check: Clear (0 hits)</span></li>
                 <li class="pass"><span>Pass</span><span>BNM Fair Treatment &amp; Turnaround SLA: Within 7 working days</span></li>
@@ -170,7 +170,7 @@ function clearCompliance() {
     document.getElementById('financeHandoffBox').style.display = 'block';
     const b = document.getElementById('compBanner');
     b.className = 'alert success';
-    b.textContent = `UC006 Cleared: ${currentCompId} passed compliance screening and Payment Disbursement Instruction was sent to Finance.`;
+    b.textContent = `${currentCompId} passed compliance screening and Payment Disbursement Instruction was sent to Finance.`;
     b.style.display = 'block';
 }
 
