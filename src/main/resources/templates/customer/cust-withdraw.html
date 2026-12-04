@@ -43,7 +43,7 @@
             <div class="customer-card customer-account">
                 <div>
                     <p class="customer-account-label">Account Holder</p>
-                    <p class="customer-account-number" th:text="${customerName}">NUR ADREENA BINTI MOHAMMAD FIRDAUS</p>
+                    <p class="customer-account-number" th:text="${customerName}">AHMAD BIN ABU</p>
                     <p class="customer-account-label">
                         eWallet ID: <span th:text="${ewalletId}">EM-02143865</span>
                     </p>
@@ -56,9 +56,13 @@
                 </div>
             </div>
 
-            <div class="customer-withdraw-layout">
-                <form class="customer-card customer-form" th:action="@{/customer/withdrawfund/confirm}" method="post">
+            <div th:if="${step != null and step >= 1 and step <= 4}" class="customer-withdraw-layout">
+                
+                <form th:if="${step == 1}" class="customer-card customer-form" th:action="@{/customer/withdrawfund}" method="post">
+
                     <h2 class="customer-section-title">1. Enter Beneficiary Account</h2>
+
+                    <input type="hidden" name="step" value="2">
 
                     <label for="bankName">Select Bank Account</label>
                     <select id="bankName" name="bankName" required>
@@ -81,28 +85,125 @@
                     </div>
                 </form>
 
+                <form th:if="${step == 2}" class="customer-card customer-form" th:action="@{/customer/withdrawfund}" method="post">
+                    <h2 class="customer-section-title">2. Confirm Details</h2>
+
+                    <input type="hidden" name="step" value="3">
+                    <input type="hidden" name="bankName" th:value="${bankName}">
+                    <input type="hidden" name="accountNumber" th:value="${accountNumber}">
+
+                    <p class="customer-account-label">Account Holder</p>
+                    <p class="customer-account-number" th:text="${customerName}">Ahmad bin Abu</p>
+
+                    <p class="customer-account-label">Bank</p>
+                    <p class="customer-account-number" th:text="${bankName} ?: '-'">-</p>
+
+                    <p class="customer-account-label">Account Number</p>
+                    <p class="customer-account-number" th:text="${accountNumber} ?: '-'">-</p>
+
+                    <p class="customer-account-label">Withdraw Amount (RM)</p>
+                    <input type="number" id="amount" name="amount"
+                           th:value="${amount}"
+                           step="0.01" min="0.01" th:max="${balance}" placeholder="0.00" required>
+
+                    <div class="customer-back">
+                        <!-- NOTE 5 (UBAH RETURN LINK): Kembali ke step=1 dalam fail yang sama -->
+                        <a class="customer-btn customer-btn-link" th:href="@{/customer/withdrawfund(step=1)}">Return</a>
+                        <button type="submit" class="customer-btn customer-btn-primary">Continue</button>
+                    </div>
+                </form>
+
+                <form th:if="${step == 3}" class="customer-card customer-form"
+                      th:action="@{/customer/withdrawfund}" method="post">
+                    <h2 class="customer-section-title">3. Enter PIN</h2>
+
+                    <input type="hidden" name="step" value="4">
+                    <input type="hidden" name="bankName" th:value="${bankName}">
+                    <input type="hidden" name="accountNumber" th:value="${accountNumber}">
+                    <input type="hidden" name="amount" th:value="${amount}">
+
+                    <label for="pin">6-Digit PIN</label>
+                    <input type="password" id="pin" name="pin" maxlength="6"
+                           inputmode="numeric" placeholder="Enter your PIN" required>
+
+                    <div class="customer-back">
+                        <!-- NOTE 7 (UBAH RETURN LINK): Kembali ke step=2 -->
+                        <a class="customer-btn customer-btn-link" th:href="@{/customer/withdrawfund(step=2)}">Return</a>
+                        <button type="submit" class="customer-btn customer-btn-primary">Continue</button>
+                    </div>
+                </form>
+
+                <form th:if="${step == 4}" class="customer-card customer-form"
+                      th:action="@{/customer/withdrawfund}" method="post">
+                    <h2 class="customer-section-title">4. OTP Authentication</h2>
+
+                    <input type="hidden" name="step" value="5">
+                    <input type="hidden" name="bankName" th:value="${bankName}">
+                    <input type="hidden" name="accountNumber" th:value="${accountNumber}">
+                    <input type="hidden" name="amount" th:value="${amount}">
+                    <input type="hidden" name="pin" th:value="${pin}">
+
+                    <label for="otp">One-Time Password (OTP)</label>
+                    <input type="text" id="otp" name="otp" maxlength="6"
+                           inputmode="numeric" placeholder="Enter 6-digit OTP" required>
+
+                    <div class="customer-back">
+                        <!-- NOTE 9 (UBAH RETURN LINK): Kembali ke step=3 -->
+                        <a class="customer-btn customer-btn-link" th:href="@{/customer/withdrawfund(step=3)}">Return</a>
+                        <button type="submit" class="customer-btn customer-btn-primary">Confirm Withdrawal</button>
+                    </div>
+                </form>
+
                 <aside class="customer-card customer-progress-card">
                     <h2 class="customer-progress-title">Progress</h2>
-                    <p class="customer-progress-sub">Step 1 of 4</p>
+                    <p class="customer-progress-sub">Step <span th:text="${step}">1</span> of 4</p>
                     <ul class="customer-progress-list">
-                        <li class="customer-progress-item is-current">
+                        <li class="customer-progress-item" th:classappend="${step == 1} ? 'is-current'">
                             <span class="customer-progress-num">1</span>
                             <span>Enter Beneficiary Account</span>
                         </li>
-                        <li class="customer-progress-item">
+                        <li class="customer-progress-item" th:classappend="${step == 2} ? 'is-current'">
                             <span class="customer-progress-num">2</span>
                             <span>Confirm Details</span>
                         </li>
-                        <li class="customer-progress-item">
+                        <li class="customer-progress-item" th:classappend="${step == 3} ? 'is-current'">
                             <span class="customer-progress-num">3</span>
                             <span>Enter PIN</span>
                         </li>
-                        <li class="customer-progress-item">
+                        <li class="customer-progress-item" th:classappend="${step == 4} ? 'is-current'">
                             <span class="customer-progress-num">4</span>
                             <span>OTP Authentication</span>
                         </li>
                     </ul>
                 </aside>
+            </div>
+
+            <div th:if="${step == 5}" class="customer-card customer-form">
+                <h2 class="customer-section-title">Withdrawal Successful — Transaction Receipt</h2>
+
+                <p class="customer-account-label">Status</p>
+                <p class="customer-account-number">Successful</p>
+
+                <p class="customer-account-label">Account Holder</p>
+                <p class="customer-account-number" th:text="${customerName}">Ahmad bin Abu</p>
+
+                <p class="customer-account-label">eWallet ID</p>
+                <p class="customer-account-number" th:text="${ewalletId}">EM-02143865</p>
+
+                <p class="customer-account-label">Bank</p>
+                <p class="customer-account-number" th:text="${bankName} ?: '-'">-</p>
+
+                <p class="customer-account-label">Account Number</p>
+                <p class="customer-account-number" th:text="${accountNumber} ?: '-'">-</p>
+
+                <p class="customer-account-label">Amount Withdrawn</p>
+                <p class="customer-account-number">
+                    RM <span th:text="${amount != null ? #numbers.formatDecimal(amount, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</span>
+                </p>
+
+                <div class="customer-back">
+                    <a class="customer-btn customer-btn-primary" th:href="@{/customer/managefund}">Back to Manage Fund</a>
+                </div>
             </div>
 
         </div>

@@ -1,6 +1,8 @@
 package Group6.Etiqa_eMoney.Controllers;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,7 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class CustomerController {
 
-    private static final String SAMPLE_NAME = "NUR ADREENA BINTI MOHAMMAD FIRDAUS";
+    private static final String SAMPLE_NAME = "Ahmad bin Abu";
     private static final String SAMPLE_EWALLET_ID = "EM-02143865";
     private static final BigDecimal SAMPLE_BALANCE = new BigDecimal("1250.00");
 
@@ -35,8 +37,9 @@ public class CustomerController {
     }
 
     @GetMapping("/customer/manageclaim")
-    public String manageClaim(Model model) {
+    public String manageClaim(@RequestParam(defaultValue = "list") String view, Model model) {  
         addCustomerData(model);
+        model.addAttribute("view", view);
         return "customer/cust-claim";
     }
 
@@ -46,104 +49,54 @@ public class CustomerController {
             @RequestParam(required = false) String claimType,
             @RequestParam(required = false) String incidentDate,
             @RequestParam(required = false) BigDecimal claimAmount,
-            @RequestParam(value = "supportingDoc", required = false) MultipartFile supportingDoc,
+            @RequestParam(value = "supportingDoc", required = false) MultipartFile[] supportingDocs,
             RedirectAttributes redirectAttributes) {
+
+            List<String> uploadedFiles = new ArrayList<>();
+            if (supportingDocs != null) {
+                for (MultipartFile file : supportingDocs) {
+                    if (!file.isEmpty()) {
+                        uploadedFiles.add(file.getOriginalFilename());
+                    }
+                }
+            }
+
         redirectAttributes.addFlashAttribute("policyNumber", policyNumber);
         redirectAttributes.addFlashAttribute("claimType", claimType);
         redirectAttributes.addFlashAttribute("incidentDate", incidentDate);
         redirectAttributes.addFlashAttribute("claimAmount", claimAmount);
-        redirectAttributes.addFlashAttribute("fileName",
-                (supportingDoc != null && !supportingDoc.isEmpty()) ? supportingDoc.getOriginalFilename() : "None");
-        return "redirect:customer/manageclaim/success";
-    }
-
-    @GetMapping("/customer/manageclaim/success")
-    public String claimSuccess(Model model) {
-        addCustomerData(model);
-        return "customer/cust-claim-success";
+        redirectAttributes.addFlashAttribute("uploadedFiles", uploadedFiles);
+    
+        return "redirect:/customer/manageclaim?view=summary";
     }
 
     @GetMapping("/customer/withdrawfund")
-    public String withdrawFund(Model model) {
+    public String withdrawFund(@RequestParam(defaultValue = "1") int step, Model model) {
         addCustomerData(model);
+        model.addAttribute("step", step);
         return "customer/cust-withdraw";
     }
 
-    @PostMapping("/customer/withdrawfund/confirm")
-    public String withdrawFundConfirm(
-            @RequestParam(required = false) String bankName,
-            @RequestParam(required = false) String accountNumber,
-            Model model) {
-        addCustomerData(model);
-        model.addAttribute("bankName", bankName);
-        model.addAttribute("accountNumber", accountNumber);
-        return "customer/cust-withdraw-confirm";
-    }
-
-    @GetMapping("/customer/withdrawfund/confirm")
-    public String withdrawFundConfirm(Model model) {
-        addCustomerData(model);
-        return "customer/cust-withdraw-confirm";
-    }
-
-    @PostMapping("/customer/withdrawfund/pin")
-    public String withdrawFundPin(
-            @RequestParam(required = false) String bankName,
-            @RequestParam(required = false) String accountNumber,
-            @RequestParam(required = false) BigDecimal amount,
-            Model model) {
-        addCustomerData(model);
-        model.addAttribute("bankName", bankName);
-        model.addAttribute("accountNumber", accountNumber);
-        model.addAttribute("amount", amount);
-        return "customer/cust-withdraw-pin";
-    }
-
-    @GetMapping("/customer/withdrawfund/pin")
-    public String withdrawFundPin(Model model) {
-        addCustomerData(model);
-        return "customer/cust-withdraw-pin";
-    }
-
-    @PostMapping("/customer/withdrawfund/otp")
-    public String withdrawFundOtp(
+    @PostMapping("/customer/withdrawfund")
+    public String processWithdrawStep(
+            @RequestParam(defaultValue = "1") int step,
             @RequestParam(required = false) String bankName,
             @RequestParam(required = false) String accountNumber,
             @RequestParam(required = false) BigDecimal amount,
             @RequestParam(required = false) String pin,
-            Model model) {
-        addCustomerData(model);
-        model.addAttribute("bankName", bankName);
-        model.addAttribute("accountNumber", accountNumber);
-        model.addAttribute("amount", amount);
-        model.addAttribute("pin", pin);
-        return "cust-withdraw-otp";
-    }
-
-    @GetMapping("/customer/withdrawfund/otp")
-    public String withdrawFundOtp(Model model) {
-        addCustomerData(model);
-        return "customer/cust-withdraw-otp";
-    }
-
-    @PostMapping("/customer/withdrawfund")
-    public String submitWithdrawFund(
-            @RequestParam(required = false) String bankName,
-            @RequestParam(required = false) String accountNumber,
-            @RequestParam(required = false) BigDecimal amount,
             @RequestParam(required = false) String otp,
-            RedirectAttributes redirectAttributes) {
-        redirectAttributes.addFlashAttribute("bankName", bankName);
-        redirectAttributes.addFlashAttribute("accountNumber", accountNumber);
-        redirectAttributes.addFlashAttribute("amount", amount);
-        redirectAttributes.addFlashAttribute("message",
-                "Withdrawal request received (Phase 1 placeholder - no funds were moved).");
-        return "redirect:/customer/withdrawfund/success";
+            Model model) {
+
+        addCustomerData(model);
+
+        model.addAttribute("step", step);
+        model.addAttribute ("bankName", bankName);
+        model.addAttribute ("accountNumber", accountNumber);
+        model.addAttribute ("amount", amount);
+        model.addAttribute("pin", pin);
+        model.addAttribute("otp", otp);
+        
+        return "customer/cust-withdraw";
     }
 
-    @GetMapping("/customer/withdrawfund/success")
-    public String withdrawFundSuccess(Model model) {
-        addCustomerData(model);
-        return "customer/cust-withdraw-success";
-    }
 }

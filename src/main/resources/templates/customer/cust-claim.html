@@ -36,63 +36,134 @@
                 <p>Submit a new claim application and track your existing claims.</p>
             </div>
 
-            <h2 class="customer-section-title">Submit New Claim</h2>
+            <div th:if="${view == 'list'}">
 
-            <form class="customer-card customer-form" th:action="@{/customer/manageclaim}" method="post" enctype="multipart/form-data">
-
-                <label for="policyNumber">Policy ID</label>
-                <input type="text" id="policyNumber" name="policyNumber"
-                       placeholder="e.g. POL-884920" required>
-                
-                
-                <label for="incidentDate">Incident Date</label>
-                <input type="date" id="incidentDate" name="incidentDate" required>
-
-
-                <label for="claimType">Claim Type</label>
-                <select id="claimType" name="claimType" required>
-                    <option value="" disabled selected>Select claim type</option>
-                    <option>Medical</option>
-                    <option>Hospitalisation</option>
-                    <option>Accident</option>
-                    <option>Other</option>
-                </select>
-
-                <label for="claimAmount">Claim Amount (RM)</label>
-                <input type="number" id="claimAmount" name="claimAmount"
-                       step="0.01" min="0.01" placeholder="0.00" required>
-
-                <label for="supportingDoc">Supporting Document (PDF, JPG, PNG)</label>
-                <input type="file" id="supportingDoc" name="supportingDoc"
-                       accept=".pdf,.jpg,.jpeg,.png">
-
-                <button type="submit" class="customer-btn customer-btn-primary">Submit Claim</button>
-            </form>
-
-            <h2 class="customer-section-title">My Claims</h2>
-
-            <div class="customer-card customer-account">
-                <div>
-                    <p class="customer-account-label">CL-3001 &middot; Medical &middot; 12 Nov 2026</p>
-                    <p class="customer-account-number">Outpatient treatment claim</p>
+                <div class="customer-back">
+                    <a class="customer-btn customer-btn-primary" th:href="@{/customer/manageclaim(view='form')}">+ New Claim</a>
                 </div>
-                <p class="customer-account-number">Approved</p>
+
+                <h2 class="customer-section-title">My Claims</h2>
+
+                <div class="customer-card customer-account">
+                    <div>
+                        <p class="customer-account-label">CLM-3011 &middot; Medical &middot; 12 Nov 2026</p>
+                        <p class="customer-account-number">Outpatient treatment claim</p>
+                    </div>
+                    <p class="customer-account-number">Approved</p>
+                </div>
+
+                <div class="customer-card customer-account">
+                    <div>
+                        <p class="customer-account-label">CLM-3012 &middot; Hospitalisation &middot; 25 Nov 2026</p>
+                        <p class="customer-account-number">Hospital admission claim</p>
+                    </div>
+                    <p class="customer-account-number">Under Review</p>
+                </div>
+
+                <div class="customer-card customer-account">
+                    <div>
+                        <p class="customer-account-label">CLM-3013 &middot; Accident &middot; 01 Dec 2026</p>
+                        <p class="customer-account-number">Accident injury claim</p>
+                    </div>
+                    <p class="customer-account-number">Submitted</p>
+                </div>
+
             </div>
 
-            <div class="customer-card customer-account">
-                <div>
-                    <p class="customer-account-label">CL-3002 &middot; Hospitalisation &middot; 25 Nov 2026</p>
-                    <p class="customer-account-number">Hospital admission claim</p>
+            <div th:if="${view == 'form'}">
+                <div class="customer-back">
+                    <a class="customer-btn customer-btn-link" th:href="@{/customer/manageclaim}">&larr; Back to My Claims</a>
                 </div>
-                <p class="customer-account-number">Under Review</p>
+
+                <h2 class="customer-section-title">Submit New Claim</h2>
+
+                <form class="customer-card customer-form" th:action="@{/customer/manageclaim}" method="post" enctype="multipart/form-data">
+
+                    <label for="policyNumber">Policy ID</label>
+                    <input type="text" id="policyNumber" name="policyNumber"
+                           placeholder="e.g. CLM-1042" required>
+
+                    <label for="incidentDate">Incident Date</label>
+                    <input type="date" id="incidentDate" name="incidentDate" required>
+
+                    <label for="claimType">Claim Type</label>
+                    <select id="claimType" name="claimType" required>
+                        <option value="" disabled selected>Select claim type</option>
+                        <option>Medical</option>
+                        <option>Hospitalisation</option>
+                        <option>Accident</option>
+                        <option>Other</option>
+                    </select>
+
+                    <label for="claimAmount">Claim Amount (RM)</label>
+                    <input type="number" id="claimAmount" name="claimAmount"
+                           step="0.01" min="0.01" placeholder="0.00" required>
+                    
+                    <label for="supportingDoc">Supporting Documents (PDF, JPG, PNG)</label>
+                    <input type="file" id="supportingDoc" name="supportingDoc"
+                           accept=".pdf,.jpg,.jpeg,.png" multiple>
+
+                    <div id="selectedFilesList" style="margin-top: 8px; font-size: 0.9rem;"></div>
+
+                    <script>
+                        const fileInput = document.getElementById('supportingDoc');
+                        const fileListBox = document.getElementById('selectedFilesList');
+                        const collectedFiles = new DataTransfer();
+
+                        fileInput.addEventListener('change', function () {
+                            for (const file of this.files) {
+                                const exists = Array.from(collectedFiles.files).some(
+                                    f => f.name === file.name && f.size === file.size
+                                );
+                                if (!exists) {
+                                    collectedFiles.items.add(file);
+                                }
+                            }
+                            this.files = collectedFiles.files;
+                            renderFileList();
+                        });
+
+                        function renderFileList() {
+                            if (collectedFiles.files.length === 0) {
+                                fileListBox.textContent = '';
+                                return;
+                            }
+                            const names = Array.from(collectedFiles.files).map(f => f.name);
+                            fileListBox.innerHTML = '<strong>Selected files (' + names.length + '):</strong> ' + names.join(', ');
+                        }
+                    </script>
+
+                    <button type="submit" class="customer-btn customer-btn-primary">Submit Claim</button>
+                </form>
             </div>
 
-            <div class="customer-card customer-account">
-                <div>
-                    <p class="customer-account-label">CL-3003 &middot; Accident &middot; 01 Dec 2026</p>
-                    <p class="customer-account-number">Accident injury claim</p>
+            <div th:if="${view == 'summary'}" class="customer-card customer-form">
+                <h2 class="customer-section-title">Claim Submission Summary (Pending Approval)</h2>
+
+                <p class="customer-account-label">Account Holder</p>
+                <p class="customer-account-number" th:text="${customerName}">Ahmad bin Abu</p>
+
+                <p class="customer-account-label">Policy ID</p>
+                <p class="customer-account-number" th:text="${policyNumber} ?: '-'">-</p>
+
+                <p class="customer-account-label">Incident Date</p>
+                <p class="customer-account-number" th:text="${incidentDate} ?: '-'">-</p>
+
+                <p class="customer-account-label">Claim Type</p>
+                <p class="customer-account-number" th:text="${claimType} ?: '-'">-</p>
+
+                <p class="customer-account-label">Claim Amount</p>
+                <p class="customer-account-number">
+                    RM <span th:text="${claimAmount != null ? #numbers.formatDecimal(claimAmount, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</span>
+                </p>
+
+                <p class="customer-account-label">Attached Documents</p>
+                <p class="customer-account-number"
+                   th:text="${uploadedFiles != null and !#lists.isEmpty(uploadedFiles) ? #strings.listJoin(uploadedFiles, ', ') : 'None'}">None</p>
+
+                <div class="customer-back">
+                    <a class="customer-btn customer-btn-primary" th:href="@{/customer/manageclaim}">Back to My Claims</a>
                 </div>
-                <p class="customer-account-number">Submitted</p>
             </div>
 
         </div>
