@@ -34,7 +34,7 @@ body {
 .customer-brand {
   display: block;
   width: 120px;
-  margin: 0 8px 26px;
+  margin: 0 auto 26px;
 }
 
 .customer-brand img {
