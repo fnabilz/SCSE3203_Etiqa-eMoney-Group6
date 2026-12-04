@@ -15,7 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class CustomerController {
 
-    private static final String SAMPLE_NAME = "Ahmad bin Abu";
+    private static final String SAMPLE_NAME = "AHMAD BIN ABU";
     private static final String SAMPLE_EWALLET_ID = "EM-02143865";
     private static final BigDecimal SAMPLE_BALANCE = new BigDecimal("1250.00");
 
