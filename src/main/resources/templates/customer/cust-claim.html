@@ -175,27 +175,30 @@
     <div class="customer-card customer-form customer-modal-card">
         <h2 class="customer-section-title">Claim Details — CLM-3011</h2>
 
-        <p class="customer-account-label">Account Holder</p>
-        <p class="customer-account-number" th:text="${customerName}">Ahmad bin Abu</p>
+        <label for="viewPolicyNumber">Policy ID</label>
+        <input type="text" id="viewPolicyNumber" value="CLM-3011" readonly>
 
-        <p class="customer-account-label">Claim ID &amp; Type</p>
-        <p class="customer-account-number">CLM-3011 &middot; Medical</p>
+        <label for="viewIncidentDate">Incident Date</label>
+        <input type="date" id="viewIncidentDate" value="2026-11-12" readonly>
 
-        <p class="customer-account-label">Incident Date</p>
-        <p class="customer-account-number">12 Nov 2026</p>
+        <label for="viewClaimType">Claim Type</label>
+        <select id="viewClaimType" disabled>
+            <option selected>Medical</option>
+            <option>Hospitalisation</option>
+            <option>Accident</option>
+            <option>Other</option>
+        </select>
 
-        <p class="customer-account-label">Description</p>
-        <p class="customer-account-number">Outpatient treatment claim</p>
+        <label for="viewClaimAmount">Claim Amount (RM)</label>
+        <input type="number" id="viewClaimAmount" value="150.00" step="0.01" readonly>
 
-        <p class="customer-account-label">Claim Amount</p>
-        <p class="customer-account-number">RM 150.00</p>
-
-        <p class="customer-account-label">Status</p>
-        <p class="customer-account-number">Approved</p>
+        <label for="viewSupportingDoc">Supporting Documents</label>
+        <input type="text" id="viewSupportingDoc" value="medical-receipt-3011.pdf" readonly>
 
         <div class="customer-back customer-action-spaced">
             <button type="button" class="customer-btn customer-btn-primary" onclick="closeClaimModal()">Close</button>
         </div>
+
     </div>
 </div>
 
