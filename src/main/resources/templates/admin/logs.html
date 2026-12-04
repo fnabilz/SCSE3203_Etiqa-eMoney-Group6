@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>System Logs | Etiqa eMoney System</title>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/security.css}">
+</head>
+<body>
+    <aside class="sidebar">
+        <img class="logo" th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
+        <div class="group">System Management</div>
+        <a class="nav active" th:href="@{/admin/logs}">Activity Logs</a>
+        <div class="user">
+            Signed in as Admin<br>
+            <a th:href="@{/}">Log out</a>
+        </div>
+    </aside>
+
+    <main>
+        <header class="page-header">
+            <h1 class="page-title">Activity Logs</h1>
+            <p class="page-sub">Monitor user authentication, role changes, and security alerts across the system. Logs are read-only.</p>
+        </header>
+
+        <section class="card">
+            <form th:action="@{/admin/logs}" method="get">
+                <div class="filters">
+                    <div>
+                        <label for="keyword">Search User / Details</label>
+                        <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="Email or description...">
+                    </div>
+
+                    <div>
+                        <label for="eventType">Event Type</label>
+                        <select id="eventType" name="eventType">
+                            <option value="">All Events</option>
+                            <option th:each="type : ${eventTypes}"
+                                    th:value="${type.name()}"
+                                    th:text="${type.displayName}"
+                                    th:selected="${selectedEventType == type.name()}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="status">Status</label>
+                        <select id="status" name="status">
+                            <option value="">All Statuses</option>
+                            <option th:each="s : ${statuses}"
+                                    th:value="${s}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(s))}"
+                                    th:selected="${selectedStatus == s}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="from">From Date</label>
+                        <input type="date" id="from" name="from" th:value="${from}">
+                    </div>
+
+                    <div>
+                        <label for="to">To Date</label>
+                        <input type="date" id="to" name="to" th:value="${to}">
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn dark" type="submit">Search logs</button>
+                    <a class="btn ghost" th:href="@{/admin/logs}">Clear filters</a>
+                </div>
+            </form>
+        </section>
+
+        
+        <div class="layout" th:classappend="${selected != null} ? 'with-panel'">
+            <section class="card">
+                <h2 th:text="${#lists.size(logs) + ' record(s) found'}">0 record(s) found</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Log ID</th>
+                                <th>Time</th>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Event Type</th>
+                                <th>Status</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="l : ${logs}">
+                                <td class="log-id" th:text="${l.logId}">LOG-1001</td>
+                                <td th:text="${l.timestamp}">2026-12-04 22:10:15</td>
+                                <td th:text="${l.actorEmail}">admin@etiqa-admin.com</td>
+                                <td th:text="${l.role}">ADMIN</td>
+                                <td th:text="${l.eventType.displayName}">Login Success</td>
+                                <td>
+                                    <span class="badge"
+                                        th:classappend="${'badge-' + #strings.toLowerCase(l.status)}"
+                                        th:text="${l.status}">SUCCESS</span>
+                                </td>
+                                <td th:text="${l.description}">Admin signed in</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(logs)}">
+                                <td colspan="7" class="empty">No security logs match these filters.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!--<aside class="panel" th:if="${selected != null}">
+                <h2 th:text="${selected}">PR-1001</h2>
+                <p class="hint">Full history of this payout, oldest first.</p>
+                <ol class="timeline" th:if="${!#lists.isEmpty(history)}" style="list-style:none">
+                    <li th:each="h : ${history}">
+                        <span class="badge" th:classappend="${'badge-' + #strings.toLowerCase(h.action)}" th:text="${#strings.replace(h.action,'_',' ')}">REQUESTED</span>
+                        <div class="when" th:text="${#temporals.format(h.timestamp,'dd MMM yyyy, HH:mm') + ' · ' + h.performedBy}">time</div>
+                        <div th:text="${h.remark}">Remark</div>
+                        <div class="when" th:if="${h.batchId != null}" th:text="${'Batch ' + h.batchId}">Batch</div>
+                    </li>
+                </ol>
+                <p class="empty" th:if="${#lists.isEmpty(history)}">No history found for this payout ID.</p>
+            </aside>-->
+        </div>
+        
+    </main>
+</body>
+</html>

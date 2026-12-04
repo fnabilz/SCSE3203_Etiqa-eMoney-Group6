@@ -50,6 +50,8 @@ public class LoginController {
             return "redirect:/claims/queue";
         } else if ("CUSTOMER".equals(role)) {
             return "redirect:/customer/manageclaim";
+        } else if ("ADMIN".equals(role)) {
+            return "redirect:/admin/logs";
         } else {
             return "redirect:/login?loginFailed=true";
         }
