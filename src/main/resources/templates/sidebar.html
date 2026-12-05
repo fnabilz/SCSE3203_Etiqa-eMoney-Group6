@@ -4,6 +4,7 @@
 
 <!-- Accepts 'role' and 'activePage' parameters -->
 <aside th:fragment="sidebar(role, activePage)" class="customer-sidebar">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/theme.css}">
     <link rel="stylesheet" th:href="@{/css/sidebar.css}">
 
@@ -14,40 +15,40 @@
     <th:block th:if="${role == 'Customer'}">
         <p class="customer-nav-label">Customer Services</p>
         <ul class="customer-nav">
-            <li><a class="customer-nav-item" th:classappend="${activePage == 'manageclaim'} ? 'active'" th:href="@{/customer/manageclaim}">Manage Claim</a></li>
-            <li><a class="customer-nav-item" th:classappend="${activePage == 'managefund'} ? 'active'" th:href="@{/customer/managefund}">Manage Fund</a></li>
+            <li><a class="customer-nav-item" th:classappend="${activePage == 'manageclaim'} ? 'active'" th:href="@{/customer/manageclaim}"><i class="bi bi-file-earmark-text"></i><span>Manage Claim</span></a></li>
+            <li><a class="customer-nav-item" th:classappend="${activePage == 'managefund'} ? 'active'" th:href="@{/customer/managefund}"><i class="bi bi-wallet2"></i><span>Manage Fund</span></a></li>
         </ul>
     </th:block>
 
     <th:block th:if="${role == 'Finance'}">
         <p class="customer-nav-label">Payout Processing</p>
         <ul class="customer-nav">
-            <li><a class="customer-nav-item" th:classappend="${activePage == 'requests'} ? 'active'" th:href="@{/finance/requests}">Payout Requests</a></li>
-            <li><a class="customer-nav-item" th:classappend="${activePage == 'batches'} ? 'active'" th:href="@{/finance/batches}">Payout Batches</a></li>
+            <li><a class="customer-nav-item" th:classappend="${activePage == 'requests'} ? 'active'" th:href="@{/finance/requests}"><i class="bi bi-cash-coin"></i><span>Payout Requests</span></a></li>
+            <li><a class="customer-nav-item" th:classappend="${activePage == 'batches'} ? 'active'" th:href="@{/finance/batches}"><i class="bi bi-stack"></i><span>Payout Batches</span></a></li>
         </ul>
         <p class="customer-nav-label">Finance Logs</p>
         <ul class="customer-nav">
-            <li><a class="customer-nav-item" th:classappend="${activePage == 'logs'} ? 'active'" th:href="@{/finance/logs}">Finance Logs</a></li>
+            <li><a class="customer-nav-item" th:classappend="${activePage == 'logs'} ? 'active'" th:href="@{/finance/logs}"><i class="bi bi-journal-text"></i><span>Finance Logs</span></a></li>
         </ul>
     </th:block>
 
     <th:block th:if="${role == 'Claims'}">
         <p class="customer-nav-label">Claims Adjudication</p>
         <ul class="customer-nav">
-            <li><a class="customer-nav-item" th:classappend="${activePage == 'queue'} ? 'active'" th:href="@{/claims/queue}">Claims Queue</a></li>
-            <li><a class="customer-nav-item" th:classappend="${activePage == 'review'} ? 'active'" th:href="@{/claims/review}">Eligibility & Decision</a></li>
-            <li><a class="customer-nav-item" th:classappend="${activePage == 'compliance'} ? 'active'" th:href="@{/claims/compliance}">Compliance Check</a></li>
+            <li><a class="customer-nav-item" th:classappend="${activePage == 'queue'} ? 'active'" th:href="@{/claims/queue}"><i class="bi bi-inboxes"></i><span>Claims Queue</span></a></li>
+            <li><a class="customer-nav-item" th:classappend="${activePage == 'review'} ? 'active'" th:href="@{/claims/review}"><i class="bi bi-clipboard-check"></i><span>Eligibility &amp; Decision</span></a></li>
+            <li><a class="customer-nav-item" th:classappend="${activePage == 'compliance'} ? 'active'" th:href="@{/claims/compliance}"><i class="bi bi-shield-check"></i><span>Compliance Check</span></a></li>
         </ul>
         <p class="customer-nav-label">Claims Audit Logs</p>
         <ul class="customer-nav">
-            <li><a class="customer-nav-item" th:classappend="${activePage == 'logs'} ? 'active'" th:href="@{/claims/logs}">Claims Audit Logs</a></li>
+            <li><a class="customer-nav-item" th:classappend="${activePage == 'logs'} ? 'active'" th:href="@{/claims/logs}"><i class="bi bi-clock-history"></i><span>Claims Audit Logs</span></a></li>
         </ul>
     </th:block>
 
     <th:block th:if="${role == 'Admin'}">
         <p class="customer-nav-label">System Management</p>
         <ul class="customer-nav">
-            <li><a class="customer-nav-item" th:classappend="${activePage == 'logs'} ? 'active'" th:href="@{/admin/logs}">Activity Logs</a></li>
+            <li><a class="customer-nav-item" th:classappend="${activePage == 'logs'} ? 'active'" th:href="@{/admin/logs}"><i class="bi bi-activity"></i><span>Activity Logs</span></a></li>
         </ul>
     </th:block>
 

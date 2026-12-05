@@ -54,6 +54,7 @@
 .customer-nav-item {
   display: flex;
   align-items: center;
+  gap: 12px;
   width: 100%;
   height: 42px;                 /* Locks exact pill height across every page */
   padding: 0 18px;              /* Horizontal padding only; height handles vertical centering */
@@ -79,6 +80,14 @@
   background: var(--customer-yellow);
   color: var(--text-primary);
   font-weight: 700;
+}
+
+.customer-nav-item i {
+  width: 20px;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1;
 }
 
 .customer-sidebar-footer {
