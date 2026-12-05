@@ -3,224 +3,163 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Claim | Etiqa eMoney</title>
+    <title>Account Settings | Etiqa eMoney</title>
     <link rel="stylesheet" th:href="@{/css/theme.css}">
     <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <link rel="stylesheet" th:href="@{/css/account.css}">
     <link rel="icon" type="image/x-icon" th:href="@{/images/etiqa-icon.png}">
 </head>
 <body>
 
 <div class="customer-shell">
 
-    <aside class="customer-sidebar">
-        <a class="customer-brand" th:href="@{/customer/managefund}">
-            <img th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
-        </a>
-
-        <p class="customer-nav-label">Customer Services</p>
-        <ul class="customer-nav">
-            <li><a class="customer-nav-item active" th:href="@{/customer/manageclaim}">Manage Claim</a></li>
-            <li><a class="customer-nav-item" th:href="@{/customer/managefund}">Manage Fund</a></li>
-        </ul>
-
-        <div class="customer-sidebar-footer">
-            <p>Signed in as Customer</p>
-            <a class="customer-logout" th:href="@{/account}">Account Settings</a>
-            <a class="customer-logout" th:href="@{/login}">Log out</a>
-        </div>
-    </aside>
+    <aside th:replace="~{sidebar :: sidebar(${role}, 'account')}"></aside>
 
     <main class="customer-main">
         <div class="customer-page">
 
             <div class="customer-header">
-                <h1>Manage Claim</h1>
-                <p>Submit a new claim application and track your existing claims.</p>
+                <h1>Account Settings</h1>
+                <p>Manage your personal details, contact information, and account password.</p>
             </div>
 
-            <div th:if="${view == 'list'}">
-
-                <div class="customer-back">
-                    <a class="customer-btn customer-btn-primary" th:href="@{/customer/manageclaim(view='form')}">+ New Claim</a>
-                </div>
-
-                <h2 class="customer-section-title">My Claims</h2>
-
-                <div class="customer-card customer-account customer-clickable" onclick="openClaimModal()">
-                    <div>
-                        <p class="customer-account-label">CLM-3011 &middot; Medical &middot; 12 Nov 2026</p>
-                        <p class="customer-account-number">Outpatient treatment claim</p>
-                    </div>
-                    <p class="customer-account-number">Approved</p>
-                </div>
-
-                <div class="customer-card customer-account customer-clickable">
-                    <div>
-                        <p class="customer-account-label">CLM-3012 &middot; Hospitalisation &middot; 25 Nov 2026</p>
-                        <p class="customer-account-number">Hospital admission claim</p>
-                    </div>
-                    <p class="customer-account-number">Under Review</p>
-                </div>
-
-                <div class="customer-card customer-account customer-clickable">
-                    <div>
-                        <p class="customer-account-label">CLM-3013 &middot; Accident &middot; 01 Dec 2026</p>
-                        <p class="customer-account-number">Accident injury claim</p>
-                    </div>
-                    <p class="customer-account-number">Submitted</p>
-                </div>
-
+            <div th:if="${successMessage}" class="customer-card customer-alert customer-alert-success">
+                <p class="customer-account-number" th:text="${successMessage}">Profile updated successfully.</p>
+            </div>
+            <div th:if="${errorMessage}" class="customer-card customer-alert customer-alert-error">
+                <p class="customer-account-number" th:text="${errorMessage}">Error message.</p>
             </div>
 
-            <div th:if="${view == 'form'}">
-                <div class="customer-back">
-                    <a class="customer-btn customer-btn-link" th:href="@{/customer/manageclaim}">&larr; Back to My Claims</a>
+            <h2 class="customer-section-title">Personal Information</h2>
+
+            <form id="profileForm" class="customer-card customer-form" th:action="@{/account/update}" method="post">
+                <input type="hidden" name="role" th:value="${role}">
+
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="fullName" class="editable-field"
+                       th:value="${fullName ?: 'Ahmad Fikri Nabil'}" readonly required>
+
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email"
+                       th:value="${email ?: 'fikri@etiqa-claims.com'}" readonly>
+
+                <label for="phoneNumber">Phone Number</label>
+                <input type="tel" id="phoneNumber" name="phoneNumber" class="editable-field"
+                       th:value="${phoneNumber ?: '012-3456789'}" readonly required>
+
+                <label for="idNumber"
+                       th:text="${role == 'Customer'} ? 'NRIC Number' : 'Staff ID'">NRIC / Staff ID</label>
+                <input type="text" id="idNumber" name="idNumber"
+                       th:value="${idNumber ?: 'STF-1024'}" readonly>
+
+                <label for="displayRole">Account Role</label>
+                <input type="text" id="displayRole"
+                       th:value="${role != 'Admin' ? role : 'Customer'}" disabled>
+
+                <!-- View Mode Actions (Default) -->
+                <div id="viewModeActions" class="customer-back customer-action-spaced customer-action-row">
+                    <button type="button" class="customer-btn customer-btn-primary" onclick="enableEditMode()">Edit</button>
+                    <button type="button" class="customer-btn customer-btn-link" onclick="openPasswordModal()">Change Password</button>
                 </div>
 
-                <h2 class="customer-section-title">Submit New Claim</h2>
-
-                <form class="customer-card customer-form" th:action="@{/customer/manageclaim}" method="post" enctype="multipart/form-data">
-
-                    <label for="policyNumber">Policy ID</label>
-                    <input type="text" id="policyNumber" name="policyNumber"
-                           placeholder="e.g. CLM-1042" required>
-
-                    <label for="incidentDate">Incident Date</label>
-                    <input type="date" id="incidentDate" name="incidentDate" required>
-
-                    <label for="claimType">Claim Type</label>
-                    <select id="claimType" name="claimType" required>
-                        <option value="" disabled selected>Select claim type</option>
-                        <option>Medical</option>
-                        <option>Hospitalisation</option>
-                        <option>Accident</option>
-                        <option>Other</option>
-                    </select>
-
-                    <label for="claimAmount">Claim Amount (RM)</label>
-                    <input type="number" id="claimAmount" name="claimAmount"
-                           step="0.01" min="0.01" placeholder="0.00" required>
-                    
-                    <label for="supportingDoc">Supporting Documents (PDF, JPG, PNG)</label>
-                    <input type="file" id="supportingDoc" name="supportingDoc"
-                           accept=".pdf,.jpg,.jpeg,.png" multiple>
-
-                    <div id="selectedFilesList" style="margin-top: 8px; font-size: 0.9rem;"></div>
-
-                    <script>
-                        const fileInput = document.getElementById('supportingDoc');
-                        const fileListBox = document.getElementById('selectedFilesList');
-                        const collectedFiles = new DataTransfer();
-
-                        fileInput.addEventListener('change', function () {
-                            for (const file of this.files) {
-                                const exists = Array.from(collectedFiles.files).some(
-                                    f => f.name === file.name && f.size === file.size
-                                );
-                                if (!exists) {
-                                    collectedFiles.items.add(file);
-                                }
-                            }
-                            this.files = collectedFiles.files;
-                            renderFileList();
-                        });
-
-                        function renderFileList() {
-                            if (collectedFiles.files.length === 0) {
-                                fileListBox.textContent = '';
-                                return;
-                            }
-                            const names = Array.from(collectedFiles.files).map(f => f.name);
-                            fileListBox.innerHTML = '<strong>Selected files (' + names.length + '):</strong> ' + names.join(', ');
-                        }
-                    </script>
-
-                    <button type="submit" class="customer-btn customer-btn-primary">Submit Claim</button>
-                </form>
-            </div>
-
-            <div th:if="${view == 'summary'}" class="customer-card customer-form">
-                <h2 class="customer-section-title">Claim Submission Summary (Pending Approval)</h2>
-
-                <p class="customer-account-label">Account Holder</p>
-                <p class="customer-account-number" th:text="${customerName}">Ahmad bin Abu</p>
-
-                <p class="customer-account-label">Policy ID</p>
-                <p class="customer-account-number" th:text="${policyNumber} ?: '-'">-</p>
-
-                <p class="customer-account-label">Incident Date</p>
-                <p class="customer-account-number" th:text="${incidentDate} ?: '-'">-</p>
-
-                <p class="customer-account-label">Claim Type</p>
-                <p class="customer-account-number" th:text="${claimType} ?: '-'">-</p>
-
-                <p class="customer-account-label">Claim Amount</p>
-                <p class="customer-account-number">
-                    RM <span th:text="${claimAmount != null ? #numbers.formatDecimal(claimAmount, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</span>
-                </p>
-
-                <p class="customer-account-label">Attached Documents</p>
-                <p class="customer-account-number"
-                   th:text="${uploadedFiles != null and !#lists.isEmpty(uploadedFiles) ? #strings.listJoin(uploadedFiles, ', ') : 'None'}">None</p>
-
-                <div class="customer-back">
-                    <a class="customer-btn customer-btn-primary" th:href="@{/customer/manageclaim}">Back to My Claims</a>
+                <!-- Edit Mode Actions -->
+                <div id="editModeActions" class="customer-back customer-action-spaced customer-action-row customer-modal-hidden">
+                    <button type="submit" class="customer-btn customer-btn-primary">Save Changes</button>
+                    <button type="button" class="customer-btn customer-btn-link" onclick="cancelEditMode()">Cancel</button>
                 </div>
-            </div>
+            </form>
 
         </div>
     </main>
 
 </div>
 
-<div id="claimDetailModal" class="customer-modal-backdrop" style="display: none;" onclick="closeClaimModal(event)">
+<!-- Change Password Modal -->
+<div id="changePasswordModal" class="customer-modal-backdrop customer-modal-hidden" onclick="closePasswordModal(event)">
     <div class="customer-card customer-form customer-modal-card">
-        <h2 class="customer-section-title">Claim Details — CLM-3011</h2>
+        <h2 class="customer-section-title">Change Password</h2>
 
-        <label for="viewPolicyNumber">Policy ID</label>
-        <input type="text" id="viewPolicyNumber" value="CLM-3011" readonly>
+        <form th:action="@{/account/password}" method="post" onsubmit="return validatePasswordForm()">
+            <input type="hidden" name="role" th:value="${role}">
 
-        <label for="viewIncidentDate">Incident Date</label>
-        <input type="date" id="viewIncidentDate" value="2026-11-12" readonly>
+            <label for="currentPassword">Current Password</label>
+            <input type="password" id="currentPassword" name="currentPassword"
+                   placeholder="Enter current password" required>
 
-        <label for="viewClaimType">Claim Type</label>
-        <select id="viewClaimType" disabled>
-            <option selected>Medical</option>
-            <option>Hospitalisation</option>
-            <option>Accident</option>
-            <option>Other</option>
-        </select>
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" name="newPassword"
+                   placeholder="Minimum 8 characters" minlength="8" required>
 
-        <label for="viewClaimAmount">Claim Amount (RM)</label>
-        <input type="number" id="viewClaimAmount" value="150.00" step="0.01" readonly>
+            <label for="confirmPassword">Confirm New Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword"
+                   placeholder="Re-enter new password" minlength="8" required>
 
-        <label for="viewSupportingDoc">Supporting Documents</label>
-        <input type="text" id="viewSupportingDoc" value="medical-receipt-3011.pdf" readonly>
+            <p id="passwordMatchError" class="customer-field-error">
+                New password and confirmation do not match.
+            </p>
 
-        <label for="viewClaimStatus">Status</label>
-        <input type="text" id="viewClaimStatus" value="Approved" readonly>
-
-        <div class="customer-back customer-action-spaced">
-            <button type="button" class="customer-btn customer-btn-primary" onclick="closeClaimModal()">Close</button>
-        </div>
-
+            <div class="customer-back customer-action-spaced customer-action-row">
+                <button type="submit" class="customer-btn customer-btn-primary">Update Password</button>
+                <button type="button" class="customer-btn customer-btn-link" onclick="closePasswordModal()">Cancel</button>
+            </div>
+        </form>
     </div>
 </div>
 
 <script>
-    function openClaimModal() {
-        const modal = document.getElementById('claimDetailModal');
+    const editableFields = document.querySelectorAll('.editable-field');
+    const originalValues = {};
+
+    function enableEditMode() {
+        editableFields.forEach(field => {
+            originalValues[field.id] = field.value;
+            field.removeAttribute('readonly');
+        });
+
+        document.getElementById('viewModeActions').style.display = 'none';
+        document.getElementById('editModeActions').style.display = 'flex';
+        document.getElementById('fullName').focus();
+    }
+
+    function cancelEditMode() {
+        editableFields.forEach(field => {
+            if (originalValues[field.id] !== undefined) {
+                field.value = originalValues[field.id];
+            }
+            field.setAttribute('readonly', true);
+        });
+
+        document.getElementById('editModeActions').style.display = 'none';
+        document.getElementById('viewModeActions').style.display = 'flex';
+    }
+
+    function openPasswordModal() {
+        const modal = document.getElementById('changePasswordModal');
         if (modal) {
             modal.style.display = 'flex';
         }
     }
 
-    function closeClaimModal(event) {
-        const modal = document.getElementById('claimDetailModal');
+    function closePasswordModal(event) {
+        const modal = document.getElementById('changePasswordModal');
         if (!modal) return;
         if (!event || event.target === modal) {
             modal.style.display = 'none';
+            document.getElementById('passwordMatchError').style.display = 'none';
         }
+    }
+
+    function validatePasswordForm() {
+        const newPass = document.getElementById('newPassword').value;
+        const confirmPass = document.getElementById('confirmPassword').value;
+        const errorText = document.getElementById('passwordMatchError');
+
+        if (newPass !== confirmPass) {
+            errorText.style.display = 'block';
+            return false;
+        }
+        errorText.style.display = 'none';
+        return true;
     }
 </script>
 

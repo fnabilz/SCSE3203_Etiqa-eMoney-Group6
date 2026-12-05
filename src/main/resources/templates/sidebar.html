@@ -54,7 +54,7 @@
     <!-- Bottom section: My Profile (everyone except ADMIN) + Log out -->
     <div class="customer-sidebar-footer">
         <p th:text="'Signed in as ' + ${role}">Signed in as Customer</p>
-        <a th:unless="${role == 'Admin'}" class="customer-logout" th:href="@{/account}">Account Settings</a>
+        <a th:unless="${role == 'Admin'}" class="customer-logout" th:href="@{/account(role=${role})}">Account Settings</a>
         <a class="customer-logout" th:href="@{/login}">Log out</a>
     </div>
 </aside>

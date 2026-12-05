@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import Group6.Etiqa_eMoney.Domain.UserProfile;
+
 
 
 @Controller 
@@ -76,8 +78,26 @@ public class AuthController {
 
 
     @GetMapping("/account")
-    public String showAccount() {
+    public String showAccountPage(@RequestParam(defaultValue = "Customer") String role, Model model) {
+        UserProfile profile = UserProfile.getByRole(role);
+
+        model.addAttribute("role", profile.role());
+        model.addAttribute("fullName", profile.fullName());
+        model.addAttribute("email", profile.email());
+        model.addAttribute("phoneNumber", profile.phoneNumber());
+        model.addAttribute("idNumber", profile.idNumber());
+
         return "auth/account";
+    }
+
+   @PostMapping("/account/update")
+    public String updateAccount(@RequestParam(defaultValue = "Customer") String role) {
+        return "redirect:/account?role=" + role;
+    }
+
+    @PostMapping("/account/password")
+    public String updatePassword(@RequestParam(defaultValue = "Customer") String role) {
+        return "redirect:/account?role=" + role;
     }
     
 }
