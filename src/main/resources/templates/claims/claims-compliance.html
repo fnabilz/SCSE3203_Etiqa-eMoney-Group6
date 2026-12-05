@@ -7,6 +7,43 @@
     <link rel="stylesheet" th:href="@{/css/theme.css}">
     <link rel="stylesheet" th:href="@{/css/finance.css}">
     <link rel="icon" type="image/x-icon" th:href="@{/images/etiqa-icon.png}">
+    <style>
+        .comp-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .comp-modal-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-card);
+            border-top: 6px solid var(--success-border);
+            padding: 24px 26px;
+        }
+        .comp-modal-card h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        .comp-modal-card p {
+            margin: 0 0 18px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .comp-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
 </head>
 <body>
     <aside th:replace="~{sidebar :: sidebar('Claims', 'compliance')}"></aside>
@@ -73,7 +110,7 @@
                 <dt>Net Payout</dt><dd id="cAmount">RM 6,300.00</dd>
             </dl>
 
-            <h3>Automated Screening Rules</h3>
+            <h3>UC006 Automated Screening Rules</h3>
             <ul class="checks" id="cRulesList">
                 <li class="pass"><span>Pass</span><span>AML / Sanctions Watchlist Check: Clear (0 hits)</span></li>
                 <li class="pass"><span>Pass</span><span>BNM Fair Treatment &amp; Turnaround SLA: Within 7 working days</span></li>
@@ -90,14 +127,21 @@
                     <button type="button" class="btn danger" onclick="blockCompliance()">Block Payout (Freeze)</button>
                 </div>
             </div>
-
-            <div id="financeHandoffBox" style="display:none; margin-top:16px; padding-top:12px; border-top:1px solid var(--border-light);">
-                <p class="hint" style="margin-bottom:8px;">Payment Disbursement Instruction sent to Finance Payout Queue.</p>
-                <a class="btn" style="width:100%; text-align:center;" th:href="@{/finance/requests}">View in Finance Payout Requests &rarr;</a>
-            </div>
         </aside>
     </div>
 </main>
+
+<!-- Confirmation Pop-up Modal (stays within Claims level) -->
+<div id="releasePopupModal" class="comp-modal-backdrop" style="display:none;" onclick="closeReleaseModal(event)">
+    <div class="comp-modal-card">
+        <h3>Claim Released to Finance</h3>
+        <p id="releasePopupMessage">Claim CLM-3002 has passed compliance screening and has been released to Finance for payout processing.</p>
+        <div class="comp-modal-actions">
+            <a class="btn ghost" th:href="@{/claims/queue}">Back to Claims Queue</a>
+            <button type="button" class="btn" onclick="closeReleaseModal()">OK</button>
+        </div>
+    </div>
+</div>
 
 <script>
 let currentCompId = 'CLM-3002';
@@ -140,7 +184,6 @@ function selectComp(id, rowEl) {
     document.getElementById('cRulesList').innerHTML = d.rules.map(r =>
         `<li class="${r[0]}"><span>${r[0] === 'pass' ? 'Pass' : 'Warn'}</span><span>${r[1]}</span></li>`
     ).join('');
-    document.getElementById('financeHandoffBox').style.display = 'none';
 }
 
 function clearCompliance() {
@@ -158,11 +201,24 @@ function clearCompliance() {
         rowBadge.className = 'badge badge-compliance_passed';
         rowBadge.textContent = 'COMPLIANCE PASSED';
     }
-    document.getElementById('financeHandoffBox').style.display = 'block';
+
+    const d = compRecords[currentCompId];
+    document.getElementById('releasePopupMessage').textContent =
+        `Claim ${currentCompId} (${d.amount} to ${d.payee}) has passed compliance screening and has been released to Finance.`;
+    document.getElementById('releasePopupModal').style.display = 'flex';
+
     const b = document.getElementById('compBanner');
     b.className = 'alert success';
-    b.textContent = `${currentCompId} passed compliance screening and Payment Disbursement Instruction was sent to Finance.`;
+    b.textContent = `UC006 Cleared: ${currentCompId} passed compliance screening and Payment Disbursement Instruction was sent to Finance.`;
     b.style.display = 'block';
+}
+
+function closeReleaseModal(event) {
+    const modal = document.getElementById('releasePopupModal');
+    if (!modal) return;
+    if (!event || event.target === modal) {
+        modal.style.display = 'none';
+    }
 }
 
 function blockCompliance() {
@@ -180,7 +236,6 @@ function blockCompliance() {
         rowBadge.className = 'badge badge-compliance_failed';
         rowBadge.textContent = 'COMPLIANCE FAILED';
     }
-    document.getElementById('financeHandoffBox').style.display = 'none';
     const b = document.getElementById('compBanner');
     b.className = 'alert error';
     b.textContent = `UC006 Blocked: ${currentCompId} frozen due to compliance violation. Alert sent to SIU / Legal.`;
