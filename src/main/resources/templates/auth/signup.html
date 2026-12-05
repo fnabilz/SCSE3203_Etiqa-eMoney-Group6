@@ -18,6 +18,7 @@
         <section th:if="${accountCreated == 'FAILED'}">
             <p class="fail-account-label">Failed to create account.</p>
         </section>
+
         <form th:if="${accountCreated == 'NONE' || accountCreated == 'FAILED'}" class="login-form" th:action="@{/signup}" method="post">
             <div class="form-group">
                 <input type="text" id="fullName" name="fullName" placeholder="Full Name" required autofocus>
@@ -31,8 +32,16 @@
                 <input type="tel" id="phone" name="phone" placeholder="Phone Number (e.g. 012-3456789)" required>
             </div>
 
-            <!-- Optional: Remove if not linking to an IC/Staff ID -->
             <div class="form-group">
+                <select class="role-select" id="role" name="role" onchange="handleRoleChange()" required>
+                    <option value="" disabled selected>Select Account Role</option>
+                    <option value="Customer">Customer</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Claims">Claims</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="idFieldGroup" hidden>
                 <input type="text" id="icNumber" name="icNumber" placeholder="NRIC / Staff ID" required>
             </div>
 
@@ -59,11 +68,33 @@
 
         <p th:if="${accountCreated == 'NONE' || accountCreated == 'FAILED'}" class="signup-label">Already have an account?</p>
 
-        <a class="btn-signup" href="/login">Login</a>
+        <a class="btn-signup" th:href="@{/login}">Login</a>
         
     </section>
 
     <script>
+        function handleRoleChange() {
+            const roleSelect = document.getElementById("role");
+            const idFieldGroup = document.getElementById("idFieldGroup");
+            const idInput = document.getElementById("icNumber");
+            const selectedRole = roleSelect.value;
+
+            if (!selectedRole) {
+                idFieldGroup.hidden = true;
+                idInput.value = "";
+                return;
+            }
+
+            idFieldGroup.hidden = false;
+            idInput.value = "";
+
+            if (selectedRole === "Customer") {
+                idInput.placeholder = "NRIC Number (e.g. 020815-10-5432)";
+            } else {
+                idInput.placeholder = "Staff ID (e.g. STF-1024)";
+            }
+        }
+
         function togglePassword(inputId, btn) {
             const input = document.getElementById(inputId);
             if (input.type === "password") {
