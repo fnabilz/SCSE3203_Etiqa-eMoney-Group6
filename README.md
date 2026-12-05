@@ -1,6 +1,7 @@
 # Etiqa eMoney Web Application System
 
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-brightgreen)
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen)
 ![Thymeleaf](https://img.shields.io/badge/Thymeleaf-green)
 ![Maven](https://img.shields.io/badge/Build-Maven-blue)
 
@@ -61,15 +62,15 @@ eMoney is an eWallet platform within the Etiqa+ digital ecosystem. Etiqa is a le
 
 | Layer | Technology |
 |-------|------------|
-| Backend | Spring Boot, Spring MVC |
+| Backend | Spring Boot 4.2.0, Spring Web MVC |
 | Frontend | Thymeleaf, HTML, CSS |
 | Build Tool | Maven (wrapper included) |
 | Data Storage | In-memory repository (no external database required) |
-| Java Version | [TODO: check `pom.xml`] |
+| Language | Java 21 |
 
 ## Prerequisites
 
-- JDK [TODO: version] or later
+- JDK 21 or later
 - No database setup needed (data is kept in memory, so it resets when the app restarts)
 
 ## Getting Started
@@ -151,3 +152,9 @@ http://localhost:8080
 - Ahmad Fikri Nabil bin Zamri
 - Auni Nurin Hidayah binti Mohamad Nazari
 - Nur Adreena binti Mohammad Firdaus
+
+## License
+
+This project was developed for academic purposes only as part of the SCSE3203 Special Topics course. It is not intended for commercial use or real financial transactions.
+
+Etiqa names, logos and branding belong to their respective owners and are used here for educational purposes only. All data in the application is mock data.
