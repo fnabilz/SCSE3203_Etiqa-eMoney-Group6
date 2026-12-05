@@ -39,6 +39,9 @@
   --radius-lg: 20px;
   --radius-pill: 9999px;
   --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06);
+
+  --amber-soft: #FFF3CC;   /* light tint of --etiqa-amber for selected rows */
+  --customer-yellow: #FDB913;
 }
 
 body, input, button, select, textarea {

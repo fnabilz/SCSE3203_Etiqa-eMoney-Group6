@@ -1,10 +1,6 @@
 /* Finance pages. Colours, fonts, radii and shadows come from theme.css,
    so load theme.css before this file. */
 
-:root {
-  --amber-soft: #FFF3CC;   /* light tint of --etiqa-amber for selected rows */
-}
-
 * { box-sizing: border-box; }
 
 body {

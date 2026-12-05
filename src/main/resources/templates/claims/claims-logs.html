@@ -9,16 +9,7 @@
     <link rel="icon" type="image/x-icon" th:href="@{/images/etiqa-icon.png}">
 </head>
 <body>
-<aside class="sidebar">
-    <img class="logo" th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
-    <div class="group">Claims Adjudication</div>
-    <a class="nav" th:href="@{/claims/queue}">Claims Queue</a>
-    <a class="nav" th:href="@{/claims/review}">Eligibility &amp; Decision</a>
-    <a class="nav" th:href="@{/claims/compliance}">Compliance Check</a>
-    <div class="group">Audit &amp; History</div>
-    <a class="nav active" th:href="@{/claims/logs}">Claims Audit Logs</a>
-    <div class="user">Signed in as Claims Officer<br><a th:href="@{/login}">Log out</a></div>
-</aside>
+<aside th:replace="~{sidebar :: sidebar('Claims', 'logs')}"></aside>
 
 <main>
     <header class="page-header">

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 
 @Controller 
-public class LoginController {
+public class AuthController {
 
     public String resolveRoleFromEmail(String email) {
         if (email == null || !email.contains("@")) {
@@ -72,6 +72,12 @@ public class LoginController {
     {
         // do stuff later
         return "redirect:/signup?accountCreated=SUCCESS";
+    }
+
+
+    @GetMapping("/account")
+    public String showAccount() {
+        return "auth/account";
     }
     
 }

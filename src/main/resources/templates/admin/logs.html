@@ -9,15 +9,7 @@
     <link rel="icon" type="image/x-icon" th:href="@{/images/etiqa-icon.png}">
 </head>
 <body>
-    <aside class="sidebar">
-        <img class="logo" th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
-        <div class="group">System Management</div>
-        <a class="nav active" th:href="@{/admin/logs}">Activity Logs</a>
-        <div class="user">
-            Signed in as Admin<br>
-            <a th:href="@{/}">Log out</a>
-        </div>
-    </aside>
+    <aside th:replace="~{sidebar :: sidebar('Admin', 'logs')}"></aside>
 
     <main>
         <header class="page-header">
