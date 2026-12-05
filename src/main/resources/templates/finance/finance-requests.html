@@ -9,15 +9,7 @@
     <link rel="icon" type="image/x-icon" th:href="@{/images/etiqa-icon.png}">
 </head>
 <body>
-<aside class="sidebar">
-    <img class="logo" th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
-    <div class="group">Payout Processing</div>
-    <a class="nav active" th:href="@{/finance/requests}">Payout Requests</a>
-    <a class="nav" th:href="@{/finance/batches}">Payout Batches</a>
-    <div class="group">Finance Logs</div>
-    <a class="nav" th:href="@{/finance/logs}">Finance Logs</a>
-    <div class="user">Signed in as Finance Officer<br><a th:href="@{/login}">Log out</a></div>
-</aside>
+    <aside th:replace="~{sidebar :: sidebar('Finance', 'requests')}"></aside>
 
 <main>
     <header class="page-header">

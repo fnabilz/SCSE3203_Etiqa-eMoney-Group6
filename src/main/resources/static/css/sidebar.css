@@ -1,0 +1,115 @@
+.customer-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  height: 100vh;
+  flex-shrink: 0;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: var(--etiqa-charcoal);
+  color: var(--text-on-dark);
+  /* Remove justify-content: space-between so top items stay grouped naturally */
+}
+
+.customer-brand {
+  display: block;
+  width: 120px;
+  margin: 0 auto 26px;
+}
+
+.customer-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.customer-nav-label {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 18px 0 8px;
+  padding: 0 12px;              /* Moves horizontal offset into padding so width: 100% never overflows */
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;             /* Overrides any page-level body/p/h line-height */
+  color: #B5B5B5;
+  white-space: nowrap;          /* Keeps label on one line */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.customer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: 100%;
+}
+
+.customer-nav-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 42px;                 /* Locks exact pill height across every page */
+  padding: 0 18px;              /* Horizontal padding only; height handles vertical centering */
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  background: var(--etiqa-charcoal-light);
+  color: var(--text-on-dark);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;               /* Prevents page-level line-height overrides */
+  text-decoration: none;
+  white-space: nowrap;          /* Prevents labels from wrapping onto 2 lines */
+  overflow: hidden;
+  text-overflow: ellipsis;      /* Gracefully trims with "..." if a label is too long */
+}
+
+.customer-nav-item:hover {
+  background: #4C4C4C;
+}
+
+.customer-nav-item.active {
+  background: var(--customer-yellow);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.customer-sidebar-footer {
+  margin-top: auto;           /* Pushes only the footer to the bottom */
+  flex-shrink: 0;             /* Prevents Flexbox from squishing the footer */
+  box-sizing: border-box;
+  padding: 16px 12px 0;
+  border-top: 1px solid #444;
+  font-size: 13px;
+  line-height: 1.4;           /* Overrides any page-specific line-height */
+  color: #C8C8C8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.customer-sidebar-footer p,
+.customer-sidebar-footer form {
+  margin: 0;                  /* Resets browser/page form margins */
+  padding: 0;
+  line-height: 1.4;
+}
+
+.customer-logout {
+  display: inline-block;
+  padding: 0;                 /* Ensures <button> and <a> render at the exact same height */
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--customer-yellow);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -12,22 +12,7 @@
 
 <div class="customer-shell">
 
-    <aside class="customer-sidebar">
-        <a class="customer-brand" th:href="@{/customer/managefund}">
-            <img th:src="@{/images/etiqa-white-logo.png}" alt="Etiqa">
-        </a>
-
-        <p class="customer-nav-label">Customer Services</p>
-        <ul class="customer-nav">
-            <li><a class="customer-nav-item active" th:href="@{/customer/manageclaim}">Manage Claim</a></li>
-            <li><a class="customer-nav-item" th:href="@{/customer/managefund}">Manage Fund</a></li>
-        </ul>
-
-        <div class="customer-sidebar-footer">
-            <p>Signed in as Customer</p>
-            <a class="customer-logout" th:href="@{/login}">Log out</a>
-        </div>
-    </aside>
+    <aside th:replace="~{sidebar :: sidebar('Customer', 'manageclaim')}"></aside>
 
     <main class="customer-main">
         <div class="customer-page">

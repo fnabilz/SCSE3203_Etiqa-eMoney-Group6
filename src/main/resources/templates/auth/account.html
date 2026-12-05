@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Settings | Etiqa eMoney</title>
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <link rel="stylesheet" th:href="@{/css/account.css}">
+    <link rel="icon" type="image/x-icon" th:href="@{/images/etiqa-icon.png}">
+</head>
+<body>
+
+<div class="customer-shell">
+
+    <aside th:replace="~{sidebar :: sidebar(${role}, 'account')}"></aside>
+
+    <main class="customer-main">
+        <div class="customer-page">
+
+            <div class="customer-header">
+                <h1>Account Settings</h1>
+                <p>Manage your personal details, contact information, and account password.</p>
+            </div>
+
+            <div th:if="${successMessage}" class="customer-card customer-alert customer-alert-success">
+                <p class="customer-account-number" th:text="${successMessage}">Profile updated successfully.</p>
+            </div>
+            <div th:if="${errorMessage}" class="customer-card customer-alert customer-alert-error">
+                <p class="customer-account-number" th:text="${errorMessage}">Error message.</p>
+            </div>
+
+            <h2 class="customer-section-title">Personal Information</h2>
+
+            <form id="profileForm" class="customer-card customer-form" th:action="@{/account/update}" method="post">
+                <input type="hidden" name="role" th:value="${role}">
+
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="fullName" class="editable-field"
+                       th:value="${fullName ?: 'Ahmad Fikri Nabil'}" readonly required>
+
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email"
+                       th:value="${email ?: 'fikri@etiqa-claims.com'}" readonly>
+
+                <label for="phoneNumber">Phone Number</label>
+                <input type="tel" id="phoneNumber" name="phoneNumber" class="editable-field"
+                       th:value="${phoneNumber ?: '012-3456789'}" readonly required>
+
+                <label for="idNumber"
+                       th:text="${role == 'Customer'} ? 'NRIC Number' : 'Staff ID'">NRIC / Staff ID</label>
+                <input type="text" id="idNumber" name="idNumber"
+                       th:value="${idNumber ?: 'STF-1024'}" readonly>
+
+                <label for="displayRole">Account Role</label>
+                <input type="text" id="displayRole"
+                       th:value="${role != 'Admin' ? role : 'Customer'}" disabled>
+
+                <!-- View Mode Actions (Default) -->
+                <div id="viewModeActions" class="customer-back customer-action-spaced customer-action-row">
+                    <button type="button" class="customer-btn customer-btn-primary" onclick="enableEditMode()">Edit</button>
+                    <button type="button" class="customer-btn customer-btn-link" onclick="openPasswordModal()">Change Password</button>
+                </div>
+
+                <!-- Edit Mode Actions -->
+                <div id="editModeActions" class="customer-back customer-action-spaced customer-action-row customer-modal-hidden">
+                    <button type="submit" class="customer-btn customer-btn-primary">Save Changes</button>
+                    <button type="button" class="customer-btn customer-btn-link" onclick="cancelEditMode()">Cancel</button>
+                </div>
+            </form>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- Change Password Modal -->
+<div id="changePasswordModal" class="customer-modal-backdrop customer-modal-hidden" onclick="closePasswordModal(event)">
+    <div class="customer-card customer-form customer-modal-card">
+        <h2 class="customer-section-title">Change Password</h2>
+
+        <form th:action="@{/account/password}" method="post" onsubmit="return validatePasswordForm()">
+            <input type="hidden" name="role" th:value="${role}">
+
+            <label for="currentPassword">Current Password</label>
+            <input type="password" id="currentPassword" name="currentPassword"
+                   placeholder="Enter current password" required>
+
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" name="newPassword"
+                   placeholder="Minimum 8 characters" minlength="8" required>
+
+            <label for="confirmPassword">Confirm New Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword"
+                   placeholder="Re-enter new password" minlength="8" required>
+
+            <p id="passwordMatchError" class="customer-field-error">
+                New password and confirmation do not match.
+            </p>
+
+            <div class="customer-back customer-action-spaced customer-action-row">
+                <button type="submit" class="customer-btn customer-btn-primary">Update Password</button>
+                <button type="button" class="customer-btn customer-btn-link" onclick="closePasswordModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const editableFields = document.querySelectorAll('.editable-field');
+    const originalValues = {};
+
+    function enableEditMode() {
+        editableFields.forEach(field => {
+            originalValues[field.id] = field.value;
+            field.removeAttribute('readonly');
+        });
+
+        document.getElementById('viewModeActions').style.display = 'none';
+        document.getElementById('editModeActions').style.display = 'flex';
+        document.getElementById('fullName').focus();
+    }
+
+    function cancelEditMode() {
+        editableFields.forEach(field => {
+            if (originalValues[field.id] !== undefined) {
+                field.value = originalValues[field.id];
+            }
+            field.setAttribute('readonly', true);
+        });
+
+        document.getElementById('editModeActions').style.display = 'none';
+        document.getElementById('viewModeActions').style.display = 'flex';
+    }
+
+    function openPasswordModal() {
+        const modal = document.getElementById('changePasswordModal');
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+    }
+
+    function closePasswordModal(event) {
+        const modal = document.getElementById('changePasswordModal');
+        if (!modal) return;
+        if (!event || event.target === modal) {
+            modal.style.display = 'none';
+            document.getElementById('passwordMatchError').style.display = 'none';
+        }
+    }
+
+    function validatePasswordForm() {
+        const newPass = document.getElementById('newPassword').value;
+        const confirmPass = document.getElementById('confirmPassword').value;
+        const errorText = document.getElementById('passwordMatchError');
+
+        if (newPass !== confirmPass) {
+            errorText.style.display = 'block';
+            return false;
+        }
+        errorText.style.display = 'none';
+        return true;
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+/* Locked / Read-only Account Inputs */
+.customer-form input[readonly],
+.customer-form input[disabled] {
+  background-color: #EFEFEF;
+  color: #6B7280;
+  border-color: #D1D5DB;
+  cursor: not-allowed;
+}
+
+/* Alert Banners */
+.customer-alert {
+  margin-bottom: 16px;
+}
+
+.customer-alert-success {
+  border-left: 4px solid #16A34A;
+}
+
+.customer-alert-success .customer-account-number {
+  color: #15803D;
+}
+
+.customer-alert-error {
+  border-left: 4px solid #DC2626;
+}
+
+.customer-alert-error .customer-account-number {
+  color: #B91C1C;
+}
+
+/* Action Button Row */
+.customer-action-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Modal & Validation Helpers */
+.customer-modal-hidden {
+  display: none;
+}
+
+.customer-field-error {
+  display: none;
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: #DC2626;
+}
